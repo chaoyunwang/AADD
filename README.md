@@ -17,8 +17,9 @@
 ---
 
 ### 📢 News
-* **[2026.02.27]** 📊 We have released the paper results, You can download them via [Baidu Cloud](https://pan.baidu.com/s/1tNYoC3yeM8dRJvEQzGTPWQ?pwd=j68u) (Access Code: `j68u`).
-* **[2025.11.08]** 🎉 We are excited to announce that our paper has been accepted to **AAAI 2026** as an **Oral Presentation**!
+* 🌟 Our another paper, *"Cascaded Robust Rectification for Arbitrary Document Images"*, has been accepted by **IEEE TMM 2026**! Check out the [ArbDR Project Page](https://github.com/chaoyunwang/ArbDR) for a robust multi-stage rectification framework.
+* 📊 We have released the paper results, You can download them via [Baidu Cloud](https://pan.baidu.com/s/1tNYoC3yeM8dRJvEQzGTPWQ?pwd=j68u) (Access Code: `j68u`).
+* 🎉 We are excited to announce that our paper has been accepted to **AAAI 2026** as an **Oral Presentation**!
 * **[Coming Soon]** The full code and models will be released after the final camera-ready submission. Please star ⭐ this repo to stay updated.
 
 ### 🚀 Introduction
