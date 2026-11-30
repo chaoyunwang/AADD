@@ -1,0 +1,33 @@
+# Byte-compiled / Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Compiled C++ shared libraries (rebuilt via third_party/siftflow_cpp/build.sh)
+*.so
+*.dll
+*.dylib
+
+# Environments
+.venv/
+venv/
+env/
+.env
+
+# Logs and generated outputs
+outputs/
+logs/
+*.log
+
+# External datasets & paper archives
+AAAI2026_axis_aligned_document_dewarping.zip
+.DS_Store
+data/doc3D/
+data/UVDoc/
+data/DocUNet/
+data/DIR300/
+data/UVDoc_benchmark/

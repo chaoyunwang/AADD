@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aadd"
+version = "1.0.0"
+description = "Axis-Aligned Document Dewarping (AAAI 2026)"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+authors = [
+  { name = "Chaoyun Wang" },
+  { name = "I-Chao Shen" },
+  { name = "Takeo Igarashi" },
+  { name = "Caigui Jiang" }
+]
+dependencies = [
+  "numpy>=1.23",
+  "scipy>=1.10",
+  "torch>=2.0",
+  "opencv-python-headless>=4.7",
+  "Pillow>=9.4",
+  "PyYAML>=6.0",
+  "tqdm>=4.64",
+  "matplotlib>=3.7"
+]
+
+[project.optional-dependencies]
+train = [
+  "albumentations>=1.3.0",
+  "h5py>=3.7.0",
+  "pytorch-msssim>=1.0.0",
+  "torchrbf>=0.0.1",
+  "accelerate>=0.24.0"
+]
+eval = [
+  "hdf5storage>=0.1.18",
+  "scikit-image>=0.20",
+  "pytesseract>=0.3.10",
+  "python-Levenshtein>=0.21",
+  "jiwer>=3.0.1"
+]
+all = [
+  "albumentations>=1.3.0",
+  "h5py>=3.7.0",
+  "pytorch-msssim>=1.0.0",
+  "torchrbf>=0.0.1",
+  "accelerate>=0.24.0",
+  "hdf5storage>=0.1.18",
+  "scikit-image>=0.20",
+  "pytesseract>=0.3.10",
+  "python-Levenshtein>=0.21",
+  "jiwer>=3.0.1"
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

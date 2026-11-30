@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AADD — Axis-Aligned Document Dewarping (AAAI 2026 Oral)</title>
+  <meta name="description" content="Official project page and live inference demo for Axis-Aligned Document Dewarping (AAAI 2026 Oral)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-nav">
+    <div class="container nav-inner">
+      <a class="brand-mark" href="#top">
+        <span class="brand-crosshair" aria-hidden="true"></span>
+        <span>AADD · AAAI 2026</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#showcase">Qualitative</a>
+        <a href="#results">Benchmarks</a>
+        <a href="#citation">BibTeX</a>
+        <a class="nav-pill-demo" href="#live-demo">Live Demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="venue-badge">
+            <span class="venue-dot"></span>
+            <span>AAAI 2026 · Oral Presentation</span>
+          </div>
+          <h1>Axis-Aligned Document Dewarping</h1>
+          <p class="hero-subtitle">
+            Leveraging the intrinsic axis-aligned geometry of planar document feature lines across
+            <strong>UV-space training</strong> ($\mathcal{L}_{\mathrm{AL}}$),
+            <strong>inference preprocessing</strong> ($\mathrm{AP}$), and
+            <strong>evaluation</strong> ($\mathrm{AAD}$).
+          </p>
+          <div class="authors">
+            <span>Chaoyun Wang<sup>1</sup></span>
+            <span>I-Chao Shen<sup>2</sup></span>
+            <span>Takeo Igarashi<sup>2</sup></span>
+            <span>Caigui Jiang<sup>1*</sup></span>
+          </div>
+          <div class="affiliations">
+            <sup>1</sup>Xi'an Jiaotong University (National Key Lab of Human-Machine Hybrid Augmented Intelligence) ·
+            <sup>2</sup>The University of Tokyo
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://arxiv.org/abs/2507.15000" target="_blank" rel="noopener">Paper (arXiv:2507.15000)</a>
+            <a class="btn" href="https://github.com/chaoyunwang/AADD" target="_blank" rel="noopener">Code (GitHub)</a>
+            <a class="btn btn-dark" href="#live-demo">Online Inference</a>
+            <a class="btn" href="https://pan.baidu.com/s/1tNYoC3yeM8dRJvEQzGTPWQ?pwd=j68u" target="_blank" rel="noopener">Results (Baidu: j68u)</a>
+            <a class="btn" href="#citation">BibTeX</a>
+          </div>
+        </div>
+
+        <div class="frame-card">
+          <div class="frame-meta">
+            <span>DRAG TO COMPARE · DOCUNET #1_1</span>
+            <span id="heroMetricsTag">AAD 0.0745 · LD 5.03</span>
+          </div>
+          <div class="compare-box" data-compare="hero">
+            <img src="assets/demos/docunet_1_1_input.jpg" alt="Distorted input document" />
+            <div class="compare-after-wrap">
+              <img src="assets/demos/docunet_1_1_pred.jpg" alt="AADD rectified document" />
+            </div>
+            <div class="compare-divider"></div>
+            <div class="compare-handle">↔</div>
+            <span class="compare-tag left">Input</span>
+            <span class="compare-tag right">AADD Full</span>
+            <input class="compare-range" type="range" min="0" max="100" value="52" aria-label="Compare distorted input and AADD output" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="abstract">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">01 · Overview</div>
+            <h2>Abstract &amp; Contributions</h2>
+          </div>
+        </div>
+
+        <div class="abstract-card">
+          Document dewarping is crucial for many applications. However, existing learning-based methods rely heavily
+          on supervised regression with annotated data without fully leveraging the inherent geometric properties of
+          physical documents. Our key insight is that a well-dewarped document is defined by its <strong>axis-aligned feature lines</strong>.
+          This property aligns with the inherent axis-aligned nature of the discrete grid geometry in planar documents.
+          Harnessing this property, we introduce three synergistic contributions: for the training phase, we propose an
+          <strong>axis-aligned geometric constraint ($\mathcal{L}_{\mathrm{AL}}$)</strong> to enhance document dewarping;
+          for the inference phase, we propose an <strong>axis alignment preprocessing ($\mathrm{AP}$)</strong> strategy
+          to reduce dewarping difficulty; and for the evaluation phase, we introduce a new metric,
+          <strong>Axis-Aligned Distortion ($\mathrm{AAD}$)</strong>, that not only incorporates geometric meaning and aligns with
+          human visual perception but also demonstrates greater robustness. As a result, our method achieves
+          state-of-the-art performance across DocUNet and DIR300, improving AAD by <strong>18.2% to 34.5%</strong>.
+        </div>
+
+        <div class="contrib-grid">
+          <article class="contrib-card">
+            <div class="contrib-phase">Training Phase · $\mathcal{L}_{\mathrm{AL}}$</div>
+            <h3>Axis-Aligned Geometric Constraint</h3>
+            <p>
+              Maps the predicted 2D unwarping grid back to canonical UV coordinates via differentiable linear RBF
+              interpolation and penalizes row-wise vertical variance ($\sigma_y$) and column-wise horizontal variance ($\sigma_x$)
+              without extra annotations.
+            </p>
+          </article>
+          <article class="contrib-card accent-red">
+            <div class="contrib-phase">Inference Phase · $\mathrm{AP}$</div>
+            <h3>Self-Contained Alignment Preprocessing</h3>
+            <p>
+              Uses the network's coarse 2D grid boundary to fit a minimum-area rotated rectangle, rectifies orientation and
+              tight crops with margin ratio $r$ (`0.06` DocUNet; `0.01, 0.03` DIR300), and re-predicts accurately using only the single model.
+            </p>
+          </article>
+          <article class="contrib-card accent-teal">
+            <div class="contrib-phase">Evaluation Phase · $\mathrm{AAD}$</div>
+            <h3>Axis-Aligned Distortion Metric</h3>
+            <p>
+              Decomposes dense SIFT-flow into directional components weighted by normalized Sobel gradients
+              ($\mathrm{AAD}_H$ on horizontal features, $\mathrm{AAD}_V$ on vertical features), remaining invariant to global framing shifts.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band alt" id="method">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">02 · Methodology</div>
+            <h2>Pipeline &amp; Geometric Formulations</h2>
+          </div>
+        </div>
+
+        <div class="figure-stack">
+          <div class="figure-panel">
+            <img src="assets/figures/figure_intro.png" alt="Research motivation and three contributions" loading="lazy" />
+            <div class="figure-caption">
+              <strong>Figure 1 — Core Motivation.</strong> A rectified planar document restores curved text lines and borders into
+              orthogonal axis-aligned lines (red &amp; blue). We embed this geometric prior into training ($\mathcal{L}_{\mathrm{AL}}$),
+              inference ($\mathrm{AP}$), and evaluation ($\mathrm{AAD}$).
+            </div>
+          </div>
+
+          <div class="figure-panel">
+            <img src="assets/figures/figure_pipeline.png" alt="Axis-Aligned Geometric Constraint Loss pipeline" loading="lazy" />
+            <div class="figure-caption">
+              <strong>Figure 2 — Training Constraint ($\mathcal{L}_{\mathrm{AL}}$).</strong> Predicted image-space 2D grid coordinates are mapped
+              to UV space via linear RBF interpolation against ground-truth grids, enforcing low directional dispersion across grid rows and columns.
+            </div>
+          </div>
+
+          <div class="figure-two-col">
+            <div class="figure-panel">
+              <img src="assets/figures/rotate_aligned_svg.png" alt="Axis-Alignment Preprocessing AP illustration" loading="lazy" />
+              <div class="figure-caption">
+                <strong>Figure 3 — Axis-Alignment Preprocessing ($\mathrm{AP}$).</strong> Coarse boundary points define a minimum-area rotated
+                bounding box used to de-rotate and crop the input before refinement.
+              </div>
+            </div>
+            <div class="figure-panel">
+              <img src="assets/figures/figure_aad.png" alt="Axis-Aligned Distortion AAD metric pipeline" loading="lazy" />
+              <div class="figure-caption">
+                <strong>Figure 4 — $\mathrm{AAD}$ Computation.</strong> Directional deviations of dense SIFT-flow ($v_y$ along rows weighted by
+                $G_y$, $v_x$ along columns weighted by $G_x$) directly measure residual line curvature.
+              </div>
+            </div>
+          </div>
+
+          <div class="figure-panel">
+            <img src="assets/figures/ad_aad.png" alt="AD vs AAD sensitivity comparison" loading="lazy" />
+            <div class="figure-caption">
+              <strong>Figure 5 — Visual Interpretability &amp; Robustness ($\mathrm{AD}$ vs. $\mathrm{AAD}$).</strong> Unlike global affine-fit
+              $\mathrm{AD}$, $\mathrm{AAD}$ localizes physical line warps (red regions) cleanly without sensitivity to slight aspect/scale shifts.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="showcase">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">03 · Qualitative Inspection</div>
+            <h2>Interactive Rectification &amp; AAD Heatmaps</h2>
+          </div>
+        </div>
+
+        <div class="showcase-toolbar">
+          <div class="tab-group" id="caseTabs" role="tablist">
+            <button class="tab-btn active" data-case="docunet_1_1">DocUNet #1_1</button>
+            <button class="tab-btn" data-case="docunet_10_1">DocUNet #10_1</button>
+            <button class="tab-btn" data-case="dir300_1">DIR300 #1</button>
+            <button class="tab-btn" data-case="dir300_53">DIR300 #53</button>
+          </div>
+          <div class="tab-group" id="modeTabs">
+            <button class="tab-btn active" data-mode="pred">Input vs. Dewarped</button>
+            <button class="tab-btn" data-mode="aad">Input vs. AAD Heatmap</button>
+          </div>
+        </div>
+
+        <div class="showcase-grid">
+          <div class="frame-card">
+            <div class="frame-meta">
+              <span id="showcaseCaption">DocUNet #1_1 · 1-pass AP (margin 0.06)</span>
+              <span id="showcaseModeLabel">Dewarped Output</span>
+            </div>
+            <div class="compare-box" id="showcaseCompare" data-compare="showcase">
+              <img id="showcaseBeforeImg" src="assets/demos/docunet_1_1_input.jpg" alt="Distorted document input" />
+              <div class="compare-after-wrap">
+                <img id="showcaseAfterImg" src="assets/demos/docunet_1_1_pred.jpg" alt="AADD output" />
+              </div>
+              <div class="compare-divider"></div>
+              <div class="compare-handle">↔</div>
+              <span class="compare-tag left">Distorted Input</span>
+              <span class="compare-tag right" id="showcaseRightTag">AADD Full</span>
+              <input class="compare-range" type="range" min="0" max="100" value="55" aria-label="Interactive showcase slider" />
+            </div>
+          </div>
+
+          <div class="frame-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div class="frame-meta">
+                <span>AAD DISTORTION BREAKDOWN</span>
+                <span id="caseSettingTag">AP = [0.06]</span>
+              </div>
+              <img id="showcaseHeatmapImg" src="assets/demos/docunet_1_1_aad.jpg" alt="AAD heatmap overlay" style="max-height:360px;margin:0 auto;border-radius:6px;" />
+            </div>
+            <div class="metric-strip">
+              <div class="metric-tile">
+                <div class="metric-label">MS-SSIM ↑</div>
+                <div class="metric-value" id="mMs">--</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">LD ↓</div>
+                <div class="metric-value" id="mLd">--</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">AD ↓</div>
+                <div class="metric-value" id="mAd">--</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-label">AAD ↓ (H / V)</div>
+                <div class="metric-value" id="mAad">--</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="figure-stack" style="margin-top:2rem;">
+          <div class="figure-panel">
+            <img src="assets/figures/figure_dg_dr.jpg" alt="Qualitative comparison on DocUNet and DIR300" loading="lazy" />
+            <div class="figure-caption">
+              <strong>Figure 6 — Qualitative Benchmark Comparison.</strong> Rectified documents and directional AAD heatmap overlays across
+              challenging perspective, fold, and curved cases on DocUNet and DIR300.
+            </div>
+          </div>
+          <div class="figure-panel">
+            <img src="assets/figures/figure_ablation.jpg" alt="Qualitative ablation study" loading="lazy" />
+            <div class="figure-caption">
+              <strong>Figure 7 — Visual Ablation.</strong> Adding $\mathcal{L}_{\mathrm{AL}}$ straightens interior feature lines while
+              $\mathrm{AP}$ eliminates rotation and background framing scale distortion.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band alt" id="results">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">04 · Quantitative Evaluation</div>
+            <h2>Benchmark Results (DocUNet &amp; DIR300)</h2>
+          </div>
+          <div class="tab-group" id="tableFilter">
+            <button class="tab-btn active" data-bench="both">Both Benchmarks</button>
+            <button class="tab-btn" data-bench="docunet">DocUNet Only</button>
+            <button class="tab-btn" data-bench="dir300">DIR300 Only</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="quant-table" id="quantTable">
+            <thead>
+              <tr>
+                <th rowspan="2">Method</th>
+                <th colspan="6" class="col-docunet group-sep">DocUNet Benchmark (130 images)</th>
+                <th colspan="6" class="col-dir300 group-sep">DIR300 Benchmark (300 images)</th>
+              </tr>
+              <tr>
+                <th class="col-docunet group-sep">MS↑</th>
+                <th class="col-docunet">LD↓</th>
+                <th class="col-docunet">AD↓</th>
+                <th class="col-docunet">AAD↓</th>
+                <th class="col-docunet">ED↓</th>
+                <th class="col-docunet">CER↓</th>
+                <th class="col-dir300 group-sep">MS↑</th>
+                <th class="col-dir300">LD↓</th>
+                <th class="col-dir300">AD↓</th>
+                <th class="col-dir300">AAD↓</th>
+                <th class="col-dir300">ED↓</th>
+                <th class="col-dir300">CER↓</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>DewarpNet (ICCV 2019)</td>
+                <td class="col-docunet group-sep">0.474</td><td class="col-docunet">8.362</td><td class="col-docunet">0.398</td><td class="col-docunet">0.164</td><td class="col-docunet">824.5</td><td class="col-docunet">0.225</td>
+                <td class="col-dir300 group-sep">0.492</td><td class="col-dir300">13.944</td><td class="col-dir300">0.332</td><td class="col-dir300">0.147</td><td class="col-dir300">1076.8</td><td class="col-dir300">0.336</td>
+              </tr>
+              <tr>
+                <td>DDCP* (ICDAR 2021)</td>
+                <td class="col-docunet group-sep">0.472</td><td class="col-docunet">8.982</td><td class="col-docunet">0.428</td><td class="col-docunet">0.159</td><td class="col-docunet">1124.7</td><td class="col-docunet">0.280</td>
+                <td class="col-dir300 group-sep">0.552</td><td class="col-dir300">11.020</td><td class="col-dir300">0.357</td><td class="col-dir300">0.132</td><td class="col-dir300">739.3</td><td class="col-dir300">0.257</td>
+              </tr>
+              <tr>
+                <td>DocTr (ACM MM 2021)</td>
+                <td class="col-docunet group-sep">0.509</td><td class="col-docunet">7.773</td><td class="col-docunet">0.369</td><td class="col-docunet">0.151</td><td class="col-docunet">708.6</td><td class="col-docunet">0.185</td>
+                <td class="col-dir300 group-sep">0.616</td><td class="col-dir300">7.189</td><td class="col-dir300">0.255</td><td class="col-dir300">0.107</td><td class="col-dir300">698.4</td><td class="col-dir300">0.211</td>
+              </tr>
+              <tr>
+                <td>PaperEdge (SIGGRAPH 2022)</td>
+                <td class="col-docunet group-sep">0.473</td><td class="col-docunet">7.967</td><td class="col-docunet">0.368</td><td class="col-docunet second">0.121</td><td class="col-docunet">731.4</td><td class="col-docunet">0.183</td>
+                <td class="col-dir300 group-sep">0.584</td><td class="col-dir300">7.968</td><td class="col-dir300">0.255</td><td class="col-dir300">0.091</td><td class="col-dir300 second">447.4</td><td class="col-dir300">0.177</td>
+              </tr>
+              <tr>
+                <td>DocGeoNet (ECCV 2022)</td>
+                <td class="col-docunet group-sep">0.504</td><td class="col-docunet">7.717</td><td class="col-docunet">0.381</td><td class="col-docunet">0.158</td><td class="col-docunet">695.0</td><td class="col-docunet">0.187</td>
+                <td class="col-dir300 group-sep">0.638</td><td class="col-dir300">6.403</td><td class="col-dir300">0.241</td><td class="col-dir300">0.106</td><td class="col-dir300">672.5</td><td class="col-dir300">0.206</td>
+              </tr>
+              <tr>
+                <td>FTDR (CVPR 2023)</td>
+                <td class="col-docunet group-sep">0.497</td><td class="col-docunet">8.416</td><td class="col-docunet">0.377</td><td class="col-docunet">0.151</td><td class="col-docunet second">688.3</td><td class="col-docunet second">0.176</td>
+                <td class="col-dir300 group-sep">0.607</td><td class="col-dir300">7.680</td><td class="col-dir300">0.243</td><td class="col-dir300">0.108</td><td class="col-dir300">639.4</td><td class="col-dir300">0.198</td>
+              </tr>
+              <tr>
+                <td>LADoc† (ICCV 2023)</td>
+                <td class="col-docunet group-sep">0.525</td><td class="col-docunet second">6.706</td><td class="col-docunet second">0.300</td><td class="col-docunet">0.121</td><td class="col-docunet">689.8</td><td class="col-docunet">0.180</td>
+                <td class="col-dir300 group-sep second">0.652</td><td class="col-dir300 second">5.702</td><td class="col-dir300 second">0.195</td><td class="col-dir300 second">0.087</td><td class="col-dir300">495.4</td><td class="col-dir300 second">0.173</td>
+              </tr>
+              <tr>
+                <td>UVDoc (SIGGRAPH Asia 2023)</td>
+                <td class="col-docunet group-sep best">0.545</td><td class="col-docunet">6.827</td><td class="col-docunet">0.316</td><td class="col-docunet">0.125</td><td class="col-docunet">754.2</td><td class="col-docunet">0.193</td>
+                <td class="col-dir300 group-sep">0.621</td><td class="col-dir300">7.730</td><td class="col-dir300">0.219</td><td class="col-dir300">0.101</td><td class="col-dir300">614.0</td><td class="col-dir300">0.237</td>
+              </tr>
+              <tr class="section-divider">
+                <td>Ours (Baseline, w/o AL, AP)</td>
+                <td class="col-docunet group-sep">0.538</td><td class="col-docunet">6.897</td><td class="col-docunet">0.322</td><td class="col-docunet">0.124</td><td class="col-docunet">638.1</td><td class="col-docunet">0.167</td>
+                <td class="col-dir300 group-sep">0.615</td><td class="col-dir300">7.691</td><td class="col-dir300">0.215</td><td class="col-dir300">0.100</td><td class="col-dir300">633.0</td><td class="col-dir300">0.243</td>
+              </tr>
+              <tr>
+                <td>Ours (+ AL only)</td>
+                <td class="col-docunet group-sep">0.549</td><td class="col-docunet">6.566</td><td class="col-docunet">0.291</td><td class="col-docunet">0.105</td><td class="col-docunet">718.0</td><td class="col-docunet">0.183</td>
+                <td class="col-dir300 group-sep">0.629</td><td class="col-dir300">7.880</td><td class="col-dir300">0.176</td><td class="col-dir300">0.076</td><td class="col-dir300">498.9</td><td class="col-dir300">0.206</td>
+              </tr>
+              <tr>
+                <td>Ours (+ AP only)</td>
+                <td class="col-docunet group-sep">0.536</td><td class="col-docunet">6.767</td><td class="col-docunet">0.308</td><td class="col-docunet">0.120</td><td class="col-docunet">628.5</td><td class="col-docunet">0.165</td>
+                <td class="col-dir300 group-sep">0.694</td><td class="col-dir300">4.303</td><td class="col-dir300">0.152</td><td class="col-dir300">0.069</td><td class="col-dir300">541.6</td><td class="col-dir300">0.153</td>
+              </tr>
+              <tr class="row-ours">
+                <td>Ours (Full, AL+AP)</td>
+                <td class="col-docunet group-sep second">0.543</td><td class="col-docunet best">6.249</td><td class="col-docunet best">0.278</td><td class="col-docunet best">0.099</td><td class="col-docunet best">603.1</td><td class="col-docunet best">0.150</td>
+                <td class="col-dir300 group-sep best">0.702</td><td class="col-dir300 best">4.261</td><td class="col-dir300 best">0.131</td><td class="col-dir300 best">0.057</td><td class="col-dir300 best">405.8</td><td class="col-dir300 best">0.132</td>
+              </tr>
+              <tr class="row-impr">
+                <td>Improvements vs. SOTA</td>
+                <td class="col-docunet group-sep">-0.4%</td><td class="col-docunet">6.8%</td><td class="col-docunet">7.3%</td><td class="col-docunet">18.2%</td><td class="col-docunet">12.4%</td><td class="col-docunet">14.8%</td>
+                <td class="col-dir300 group-sep">7.7%</td><td class="col-dir300">25.3%</td><td class="col-dir300">32.8%</td><td class="col-dir300">34.5%</td><td class="col-dir300">9.3%</td><td class="col-dir300">23.7%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="live-demo">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">05 · Live Hosted Inference</div>
+            <h2>Interactive AADD Dewarping Studio</h2>
+          </div>
+          <a class="btn" id="gradioLinkBtn" href="/demo/" target="_blank" rel="noopener">Open Full Gradio Studio (/demo)</a>
+        </div>
+
+        <div class="studio-card">
+          <div class="status-bar">
+            <div class="status-pill">
+              <span class="status-dot" id="apiDot"></span>
+              <span id="apiStatusText">Checking inference backend...</span>
+            </div>
+            <div class="endpoint-form">
+              <label for="apiBaseInput" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--ink-muted);">Backend URL:</label>
+              <input class="input-text" id="apiBaseInput" type="text" placeholder="Same origin or http://10.181.163.30:7865" size="34" />
+              <button class="btn" id="apiConnectBtn" type="button">Connect</button>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+            <div>
+              <div class="drop-zone" id="dropZone">
+                <strong style="display:block;margin-bottom:0.25rem;">Drop a distorted document photo here</strong>
+                <span style="font-size:0.84rem;color:var(--ink-muted);">or click to browse (PNG, JPG, WEBP)</span>
+                <input type="file" id="fileInput" accept="image/*" hidden />
+              </div>
+
+              <div class="control-group">
+                <label for="presetSelect">AP Preprocessing Preset</label>
+                <select class="input-select" id="presetSelect">
+                  <option value="0.06">DocUNet — 1 pass [0.06]</option>
+                  <option value="0.01,0.03">DIR300 / Wide Margin — 2 passes [0.01, 0.03]</option>
+                  <option value="0.03">UVDoc / Synthetic — 1 pass [0.03]</option>
+                  <option value="">No AP (single-pass direct grid)</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <label for="modelSelect">Checkpoint</label>
+                <select class="input-select" id="modelSelect">
+                  <option value="full">aadd_full.pkl (Full AL + AP)</option>
+                  <option value="wo_al">aadd_wo_al.pkl (Ablation w/o AL)</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <label>Or Try Bundled Sample</label>
+                <div class="cta-row" style="gap:0.4rem;">
+                  <button class="btn sample-pick" type="button" data-sample="assets/demos/docunet_1_1_input.jpg" data-ap="0.06">DocUNet #1_1</button>
+                  <button class="btn sample-pick" type="button" data-sample="assets/demos/dir300_53_input.jpg" data-ap="0.01,0.03">DIR300 #53</button>
+                </div>
+              </div>
+
+              <div class="cta-row" style="margin-top:1.15rem;">
+                <button class="btn btn-primary" id="runInferenceBtn" type="button" style="flex:1;justify-content:center;">Run AADD Dewarping</button>
+                <a class="btn" id="downloadOutBtn" download="aadd_dewarped.png" style="display:none;">Download PNG</a>
+              </div>
+              <div id="inferMeta" style="margin-top:0.75rem;font-family:var(--font-mono);font-size:0.78rem;color:var(--ink-muted);"></div>
+            </div>
+
+            <div class="studio-output-grid">
+              <div class="preview-pane">
+                <header>
+                  <span>INPUT IMAGE</span>
+                  <span id="inDimLabel">--</span>
+                </header>
+                <div class="pane-body">
+                  <img id="studioInputImg" style="display:none;" alt="Uploaded input" />
+                  <div class="placeholder-text" id="studioInputPlaceholder">Select a file or bundled sample to preview.</div>
+                </div>
+              </div>
+              <div class="preview-pane">
+                <header>
+                  <span>DEWARPED RESULT</span>
+                  <span id="outDimLabel">--</span>
+                </header>
+                <div class="pane-body">
+                  <img id="studioOutputImg" style="display:none;" alt="Dewarped output" />
+                  <div class="placeholder-text" id="studioOutputPlaceholder">Run inference to view the rectified document.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band alt" id="citation">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">06 · Reference &amp; Citation</div>
+            <h2>BibTeX &amp; Related Work</h2>
+          </div>
+        </div>
+
+        <p style="margin-top:0;">
+          If this project or our Axis-Aligned Distortion ($\mathrm{AAD}$) metric is helpful for your research, please cite our paper.
+          You may also check our follow-up IEEE TMM 2026 work <a href="https://github.com/chaoyunwang/ArbDR" target="_blank" rel="noopener">ArbDR (Cascaded Robust Rectification for Arbitrary Document Images)</a>.
+        </p>
+
+        <div class="bib-block">
+          <button class="copy-btn" data-copy-target="bibAaai">Copy</button>
+<pre id="bibAaai" style="margin:0;">@inproceedings{wang2026aadd,
+  title     = {Axis-Aligned Document Dewarping},
+  author    = {Wang, Chaoyun and Shen, I-Chao and Igarashi, Takeo and Jiang, Caigui},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
+  year      = {2026}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+      <span>© 2026 Chaoyun Wang et al. · Axis-Aligned Document Dewarping (AAAI 2026 Oral).</span>
+      <span><a href="https://github.com/chaoyunwang/AADD" target="_blank" rel="noopener">GitHub Repository</a> · MIT License</span>
+    </div>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+</body>
+</html>

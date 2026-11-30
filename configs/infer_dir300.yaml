@@ -1,0 +1,6 @@
+benchmark: dir300
+ckpt_path: checkpoints/aadd_full.pkl
+crop_subdir: dist
+ap_margins:
+  - 0.01
+  - 0.03

@@ -1,0 +1,37 @@
+# Default training configuration matching AAAI 2026 paper (Sec. 4.3)
+data_to_use: both
+data_path_doc3d: ./data/doc3D
+data_path_uvdoc: ./data/UVDoc
+resume: checkpoints/uvdoc_pretrained.pkl
+logdir: ./outputs/train_aadd
+
+batch_size: 72
+num_workers: 6
+optimizer: adamw
+lr: 1.0e-5
+epochs: 30
+n_epochs_const: 0
+n_epochs_decay: 30
+use_accelerate: true
+log_every: 20
+
+loss:
+  alpha: 1.0
+  beta: 1.0
+  gamma: 0.2
+  lambda_ssim: 0.05
+  edge_weight: 0.0
+  recon_weight: 0.0
+  al_mode: std
+  use_torchrbf: true
+
+appearance_augmentation:
+  - visual
+  - noise
+  - color
+  - blur
+  - shadow
+
+geometric_augmentations_uvdoc:
+  - rotate
+  - perspective
