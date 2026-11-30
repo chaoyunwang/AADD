@@ -1,0 +1,11 @@
+numpy>=1.23
+scipy>=1.10
+opencv-python-headless>=4.7
+Pillow>=9.4
+PyYAML>=6.0
+tqdm>=4.64
+matplotlib>=3.7
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+python-multipart>=0.0.9
+gradio>=4.36.0

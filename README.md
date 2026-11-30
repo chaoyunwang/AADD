@@ -2,6 +2,8 @@
 
 [![AAAI 2026](https://img.shields.io/badge/AAAI%202026-Oral-red.svg)](https://aaai.org/)
 [![arXiv](https://img.shields.io/badge/arXiv-2507.15000-b31b1b.svg)](https://arxiv.org/abs/2507.15000)
+[![HF Live Space](https://img.shields.io/badge/🤗%20HuggingFace-Live%20Demo-FFD21E.svg)](https://huggingface.co/spaces/Chao-Yun/AADD)
+[![HF Models](https://img.shields.io/badge/🤗%20HuggingFace-Models-blue.svg)](https://huggingface.co/Chao-Yun/AADD)
 [![Project Page](https://img.shields.io/badge/Project-Page-1B4DFF.svg)](https://chaoyunwang.github.io/AADD/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -9,6 +11,8 @@ Official clean codebase and interactive demo for **"Axis-Aligned Document Dewarp
 
 > **Authors**: Chaoyun Wang¹, I-Chao Shen², Takeo Igarashi², Caigui Jiang¹\*  
 > **Institutes**: ¹Xi'an Jiaotong University · ²The University of Tokyo  
+> **Live Unified Demo (HF Space)**: https://huggingface.co/spaces/Chao-Yun/AADD ([Direct App](https://chao-yun-aadd.static.hf.space/))  
+> **Model Weights (`.pkl` & `.onnx`)**: https://huggingface.co/Chao-Yun/AADD  
 > **Project Webpage**: https://chaoyunwang.github.io/AADD/
 
 ### News
@@ -74,7 +78,16 @@ bash scripts/verify_server.sh
 
 ## Live Web Demo & Hosted Inference Server
 
-Install web runtime packages and launch the unified FastAPI + Gradio server (serving the interactive project webpage at `/`, the Gradio studio at `/demo`, and REST endpoints `/api/health`, `/api/dewarp`, `/api/evaluate`):
+- **Public Hugging Face Space (Zero-Install In-Browser ONNX + Project Page)**: https://huggingface.co/spaces/Chao-Yun/AADD (`https://chao-yun-aadd.static.hf.space`)
+- **Pretrained Models on Hugging Face Hub (`.pkl` + `.onnx`)**: https://huggingface.co/Chao-Yun/AADD
+
+To export the PyTorch checkpoints to ONNX (`aadd_full.onnx`, `aadd_wo_al.onnx`) and verify numerical parity:
+
+```bash
+python scripts/export_onnx.py --ckpt checkpoints/aadd_full.pkl --out outputs/onnx/aadd_full.onnx
+```
+
+Or launch your own GPU-backed unified FastAPI + Gradio server (serving the interactive project webpage at `/`, the Gradio studio at `/demo`, and REST endpoints `/api/health`, `/api/dewarp`, `/api/evaluate`):
 
 ```bash
 pip install -r requirements_app.txt

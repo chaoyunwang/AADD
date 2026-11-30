@@ -7,6 +7,7 @@ import base64
 import os
 import threading
 import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -248,7 +249,13 @@ def build_gradio_demo(manager: ModelManager) -> gr.Blocks:
 
 def create_app(manager: ModelManager = MANAGER) -> FastAPI:
     """Create the combined FastAPI + REST API + Gradio + static project page app."""
-    app = FastAPI(title="AADD Inference & Project Server", version="1.0.0")
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        manager.get("full")
+        yield
+
+    app = FastAPI(title="AADD Inference & Project Server", version="1.0.0", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],
@@ -256,10 +263,6 @@ def create_app(manager: ModelManager = MANAGER) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-
-    @app.on_event("startup")
-    def _warmup() -> None:
-        manager.get("full")
 
     @app.get("/api/health")
     def api_health() -> JSONResponse:

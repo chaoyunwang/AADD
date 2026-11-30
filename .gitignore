@@ -7,10 +7,11 @@ build/
 dist/
 .pytest_cache/
 
-# Compiled C++ shared libraries (rebuilt via third_party/siftflow_cpp/build.sh)
+# Compiled C++ shared libraries & exported ONNX binaries (hosted on Hugging Face)
 *.so
 *.dll
 *.dylib
+*.onnx
 
 # Environments
 .venv/

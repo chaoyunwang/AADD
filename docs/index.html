@@ -58,6 +58,8 @@
             <a class="btn btn-primary" href="https://arxiv.org/abs/2507.15000" target="_blank" rel="noopener">Paper (arXiv:2507.15000)</a>
             <a class="btn" href="https://github.com/chaoyunwang/AADD" target="_blank" rel="noopener">Code (GitHub)</a>
             <a class="btn btn-dark" href="#live-demo">Online Inference</a>
+            <a class="btn" href="https://huggingface.co/spaces/Chao-Yun/AADD" target="_blank" rel="noopener">HF Live Space</a>
+            <a class="btn" href="https://huggingface.co/Chao-Yun/AADD" target="_blank" rel="noopener">HF Models</a>
             <a class="btn" href="https://pan.baidu.com/s/1tNYoC3yeM8dRJvEQzGTPWQ?pwd=j68u" target="_blank" rel="noopener">Results (Baidu: j68u)</a>
             <a class="btn" href="#citation">BibTeX</a>
           </div>
@@ -396,19 +398,29 @@
             <div class="section-kicker">05 · Live Hosted Inference</div>
             <h2>Interactive AADD Dewarping Studio</h2>
           </div>
-          <a class="btn" id="gradioLinkBtn" href="/demo/" target="_blank" rel="noopener">Open Full Gradio Studio (/demo)</a>
+          <div class="cta-row" style="gap:0.5rem;">
+            <a class="btn" href="https://huggingface.co/Chao-Yun/AADD" target="_blank" rel="noopener">HF Model Hub (.pkl / .onnx)</a>
+            <a class="btn" id="gradioLinkBtn" href="/demo/" target="_blank" rel="noopener" style="display:none;">Open Full Gradio Studio (/demo)</a>
+          </div>
         </div>
 
         <div class="studio-card">
           <div class="status-bar">
             <div class="status-pill">
               <span class="status-dot" id="apiDot"></span>
-              <span id="apiStatusText">Checking inference backend...</span>
+              <span id="apiStatusText">Ready · In-Browser ONNX (WASM)</span>
             </div>
             <div class="endpoint-form">
-              <label for="apiBaseInput" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--ink-muted);">Backend URL:</label>
-              <input class="input-text" id="apiBaseInput" type="text" placeholder="Same origin or http://10.181.163.30:7865" size="34" />
-              <button class="btn" id="apiConnectBtn" type="button">Connect</button>
+              <label for="engineSelect" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--ink-muted);">Engine:</label>
+              <select class="input-select" id="engineSelect">
+                <option value="onnx">Browser ONNX (Free · No Server)</option>
+                <option value="api">Remote GPU API (app.py)</option>
+              </select>
+              <div id="apiEndpointBox" style="display:none;align-items:center;gap:0.45rem;">
+                <label for="apiBaseInput" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--ink-muted);">Backend:</label>
+                <input class="input-text" id="apiBaseInput" type="text" placeholder="http://127.0.0.1:7865" size="26" />
+                <button class="btn" id="apiConnectBtn" type="button">Connect</button>
+              </div>
             </div>
           </div>
 
@@ -516,6 +528,7 @@
 
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
