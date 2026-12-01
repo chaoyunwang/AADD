@@ -1,4 +1,4 @@
-/* AADD Project Webpage & Unified In-Browser ONNX / Remote GPU Inference Controller */
+/* AADD Academic Project Homepage & Unified In-Browser ONNX / GPU Inference Studio */
 (function () {
   "use strict";
 
@@ -9,43 +9,122 @@
   const MAX_BROWSER_OUT_SIDE = 1600;
   const HF_MODEL_BASE = "https://huggingface.co/Chao-Yun/AADD/resolve/main";
 
-  // Fallback showcase metadata (updated automatically from ./assets/demos/demos.json when served over HTTP)
+  const BIBTEX_ENTRIES = {
+    aaai: `@inproceedings{wang2026aadd,
+  title     = {Axis-Aligned Document Dewarping},
+  author    = {Wang, Chaoyun and Shen, I-Chao and Igarashi, Takeo and Jiang, Caigui},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume    = {40},
+  number    = {12},
+  pages     = {9702--9710},
+  year      = {2026},
+  doi       = {10.1609/aaai.v40i12.37933},
+  url       = {https://ojs.aaai.org/index.php/AAAI/article/view/37933}
+}`,
+    arxiv: `@article{wang2025aadd,
+  title   = {Axis-Aligned Document Dewarping},
+  author  = {Wang, Chaoyun and Shen, I-Chao and Igarashi, Takeo and Jiang, Caigui},
+  journal = {arXiv preprint arXiv:2507.15000},
+  year    = {2025},
+  url     = {https://arxiv.org/abs/2507.15000}
+}`,
+  };
+
+  // Fallback showcase metadata (synced from ./assets/demos/demos.json when served over HTTP)
   let DEMOS = {
     docunet_1_1: {
       title: "DocUNet #1_1",
-      caption: "DocUNet #1_1 · 1-pass AP (margin 0.06)",
+      subtitle: "Curved Magazine Fold",
+      category: "docunet",
+      category_label: "DocUNet",
+      caption: "DocUNet #1_1 · Curved Magazine Fold · AP = [0.06]",
       ap: "AP = [0.06]",
+      ap_value: "0.06",
+      hero: true,
       input: "assets/demos/docunet_1_1_input.jpg",
       pred: "assets/demos/docunet_1_1_pred.jpg",
       aad_img: "assets/demos/docunet_1_1_aad.jpg",
-      ms_ssim: 0.528344,
-      ld: 5.02599,
-      ad: 0.204549,
-      aad: 0.074515,
-      aad_h: 0.027028,
-      aad_v: 0.055569,
+      thumb: "assets/demos/docunet_1_1_thumb.jpg",
+      ms_ssim: 0.529459,
+      ld: 5.011181,
+      ad: 0.203648,
+      aad: 0.074724,
+      aad_h: 0.026894,
+      aad_v: 0.055751,
     },
     docunet_10_1: {
       title: "DocUNet #10_1",
-      caption: "DocUNet #10_1 · 1-pass AP (margin 0.06)",
+      subtitle: "Landscape Brochure",
+      category: "docunet",
+      category_label: "DocUNet",
+      caption: "DocUNet #10_1 · Landscape Brochure · AP = [0.06]",
       ap: "AP = [0.06]",
+      ap_value: "0.06",
+      hero: false,
       input: "assets/demos/docunet_10_1_input.jpg",
       pred: "assets/demos/docunet_10_1_pred.jpg",
       aad_img: "assets/demos/docunet_10_1_aad.jpg",
-      ms_ssim: 0.705221,
-      ld: 4.959337,
-      ad: 0.1883,
-      aad: 0.085396,
-      aad_h: 0.022285,
-      aad_v: 0.074913,
+      thumb: "assets/demos/docunet_10_1_thumb.jpg",
+      ms_ssim: 0.705217,
+      ld: 5.008285,
+      ad: 0.188603,
+      aad: 0.08529,
+      aad_h: 0.022377,
+      aad_v: 0.074743,
+    },
+    docunet_47_1: {
+      title: "DocUNet #47_1",
+      subtitle: "Structured Layout & Fold",
+      category: "docunet",
+      category_label: "DocUNet",
+      caption: "DocUNet #47_1 · Structured Layout & Fold · AP = [0.06]",
+      ap: "AP = [0.06]",
+      ap_value: "0.06",
+      hero: false,
+      input: "assets/demos/docunet_47_1_input.jpg",
+      pred: "assets/demos/docunet_47_1_pred.jpg",
+      aad_img: "assets/demos/docunet_47_1_aad.jpg",
+      thumb: "assets/demos/docunet_47_1_thumb.jpg",
+      ms_ssim: 0.833604,
+      ld: 1.614446,
+      ad: 0.064925,
+      aad: 0.038034,
+      aad_h: 0.008675,
+      aad_v: 0.032131,
+    },
+    docunet_32_1: {
+      title: "DocUNet #32_1",
+      subtitle: "Folded Research Paper",
+      category: "docunet",
+      category_label: "DocUNet",
+      caption: "DocUNet #32_1 · Folded Research Paper · AP = [0.06]",
+      ap: "AP = [0.06]",
+      ap_value: "0.06",
+      hero: false,
+      input: "assets/demos/docunet_32_1_input.jpg",
+      pred: "assets/demos/docunet_32_1_pred.jpg",
+      aad_img: "assets/demos/docunet_32_1_aad.jpg",
+      thumb: "assets/demos/docunet_32_1_thumb.jpg",
+      ms_ssim: 0.631668,
+      ld: 2.37408,
+      ad: 0.161027,
+      aad: 0.086725,
+      aad_h: 0.019024,
+      aad_v: 0.073725,
     },
     dir300_1: {
       title: "DIR300 #1",
-      caption: "DIR300 #1 · 2-pass AP (margins 0.01, 0.03)",
+      subtitle: "Desk Clutter · Clean Page",
+      category: "dir300",
+      category_label: "DIR300",
+      caption: "DIR300 #1 · Desk Clutter · Clean Page · AP = [0.01, 0.03]",
       ap: "AP = [0.01, 0.03]",
+      ap_value: "0.01,0.03",
+      hero: true,
       input: "assets/demos/dir300_1_input.jpg",
       pred: "assets/demos/dir300_1_pred.jpg",
       aad_img: "assets/demos/dir300_1_aad.jpg",
+      thumb: "assets/demos/dir300_1_thumb.jpg",
       ms_ssim: 0.910715,
       ld: 0.771069,
       ad: 0.056325,
@@ -55,20 +134,155 @@
     },
     dir300_53: {
       title: "DIR300 #53",
-      caption: "DIR300 #53 · 2-pass AP (margins 0.01, 0.03)",
+      subtitle: "In-Plane Rotation · 2-Pass AP",
+      category: "dir300",
+      category_label: "DIR300",
+      caption: "DIR300 #53 · In-Plane Rotation · 2-Pass AP · AP = [0.01, 0.03]",
       ap: "AP = [0.01, 0.03]",
+      ap_value: "0.01,0.03",
+      hero: false,
       input: "assets/demos/dir300_53_input.jpg",
       pred: "assets/demos/dir300_53_pred.jpg",
       aad_img: "assets/demos/dir300_53_aad.jpg",
-      ms_ssim: 0.664248,
-      ld: 2.362052,
-      ad: 0.121388,
-      aad: 0.068593,
-      aad_h: 0.037884,
-      aad_v: 0.040966,
+      thumb: "assets/demos/dir300_53_thumb.jpg",
+      ms_ssim: 0.677049,
+      ld: 2.256127,
+      ad: 0.117911,
+      aad: 0.064109,
+      aad_h: 0.033574,
+      aad_v: 0.039404,
+    },
+    dir300_12: {
+      title: "DIR300 #12",
+      subtitle: "Perspective Desk & Crisp Print",
+      category: "dir300",
+      category_label: "DIR300",
+      caption: "DIR300 #12 · Perspective Desk & Crisp Print · AP = [0.01, 0.03]",
+      ap: "AP = [0.01, 0.03]",
+      ap_value: "0.01,0.03",
+      hero: false,
+      input: "assets/demos/dir300_12_input.jpg",
+      pred: "assets/demos/dir300_12_pred.jpg",
+      aad_img: "assets/demos/dir300_12_aad.jpg",
+      thumb: "assets/demos/dir300_12_thumb.jpg",
+      ms_ssim: 0.858648,
+      ld: 1.955273,
+      ad: 0.047606,
+      aad: 0.022973,
+      aad_h: 0.019896,
+      aad_v: 0.005607,
+    },
+    dir300_148: {
+      title: "DIR300 #148",
+      subtitle: "Curved Page & Ambient Shadows",
+      category: "dir300",
+      category_label: "DIR300",
+      caption: "DIR300 #148 · Curved Page & Ambient Shadows · AP = [0.01, 0.03]",
+      ap: "AP = [0.01, 0.03]",
+      ap_value: "0.01,0.03",
+      hero: false,
+      input: "assets/demos/dir300_148_input.jpg",
+      pred: "assets/demos/dir300_148_pred.jpg",
+      aad_img: "assets/demos/dir300_148_aad.jpg",
+      thumb: "assets/demos/dir300_148_thumb.jpg",
+      ms_ssim: 0.702561,
+      ld: 3.491211,
+      ad: 0.170607,
+      aad: 0.037831,
+      aad_h: 0.022242,
+      aad_v: 0.02098,
+    },
+    docreal_7_1: {
+      title: "DocReal #7_1",
+      subtitle: "Real Chinese Document · Perspective",
+      category: "docreal",
+      category_label: "DocReal (CN)",
+      caption: "DocReal #7_1 · Real Chinese Document · Perspective · AP = [0.01, 0.03]",
+      ap: "AP = [0.01, 0.03]",
+      ap_value: "0.01,0.03",
+      hero: true,
+      input: "assets/demos/docreal_7_1_input.jpg",
+      pred: "assets/demos/docreal_7_1_pred.jpg",
+      aad_img: "assets/demos/docreal_7_1_aad.jpg",
+      thumb: "assets/demos/docreal_7_1_thumb.jpg",
+      ms_ssim: 0.764766,
+      ld: 8.009725,
+      ad: 0.037763,
+      aad: 0.014392,
+      aad_h: 0.010112,
+      aad_v: 0.005955,
+    },
+    docreal_1_1: {
+      title: "DocReal #1_1",
+      subtitle: "Real Chinese Document · Curved",
+      category: "docreal",
+      category_label: "DocReal (CN)",
+      caption: "DocReal #1_1 · Real Chinese Document · Curved · AP = [0.01, 0.03]",
+      ap: "AP = [0.01, 0.03]",
+      ap_value: "0.01,0.03",
+      hero: false,
+      input: "assets/demos/docreal_1_1_input.jpg",
+      pred: "assets/demos/docreal_1_1_pred.jpg",
+      aad_img: "assets/demos/docreal_1_1_aad.jpg",
+      thumb: "assets/demos/docreal_1_1_thumb.jpg",
+      ms_ssim: 0.736919,
+      ld: 7.091842,
+      ad: 0.076881,
+      aad: 0.022285,
+      aad_h: 0.015521,
+      aad_v: 0.007568,
+    },
+    uvdoc_00000: {
+      title: "UVDoc #00000",
+      subtitle: "Synthetic Mesh Warp · Form",
+      category: "uvdoc",
+      category_label: "UVDoc",
+      caption: "UVDoc #00000 · Synthetic Mesh Warp · Form · AP = [0.03]",
+      ap: "AP = [0.03]",
+      ap_value: "0.03",
+      hero: true,
+      input: "assets/demos/uvdoc_00000_input.jpg",
+      pred: "assets/demos/uvdoc_00000_pred.jpg",
+      aad_img: "assets/demos/uvdoc_00000_aad.jpg",
+      thumb: "assets/demos/uvdoc_00000_thumb.jpg",
+      ms_ssim: 0.733745,
+      ld: 3.428475,
+      ad: 0.034672,
+      aad: 0.018522,
+      aad_h: 0.010768,
+      aad_v: 0.010603,
+    },
+    uvdoc_00001: {
+      title: "UVDoc #00001",
+      subtitle: "Synthetic Mesh Warp · Multi-Column",
+      category: "uvdoc",
+      category_label: "UVDoc",
+      caption: "UVDoc #00001 · Synthetic Mesh Warp · Multi-Column · AP = [0.03]",
+      ap: "AP = [0.03]",
+      ap_value: "0.03",
+      hero: false,
+      input: "assets/demos/uvdoc_00001_input.jpg",
+      pred: "assets/demos/uvdoc_00001_pred.jpg",
+      aad_img: "assets/demos/uvdoc_00001_aad.jpg",
+      thumb: "assets/demos/uvdoc_00001_thumb.jpg",
+      ms_ssim: 0.626309,
+      ld: 1.624837,
+      ad: 0.146023,
+      aad: 0.08059,
+      aad_h: 0.040078,
+      aad_v: 0.051596,
     },
   };
 
+  let heroCaseId = "docunet_1_1";
+  let showcaseCaseId = "docunet_1_1";
+  let showcaseCatFilter = "all";
+  let showcaseMode = "pred";
+  let studioCatFilter = "all";
+  let studioActiveId = "docunet_1_1";
+  let loadSampleIntoStudioFn = null;
+
+  /* ---------- Compare Curtain Sliders ---------- */
   function initSliders() {
     document.querySelectorAll(".compare-box").forEach((box) => {
       const range = box.querySelector(".compare-range");
@@ -89,41 +303,242 @@
     });
   }
 
-  let currentCase = "docunet_1_1";
-  let currentMode = "pred";
+  /* ---------- Lightbox Modal ---------- */
+  function initLightbox() {
+    const modal = document.getElementById("lightboxModal");
+    const imgEl = document.getElementById("lightboxImg");
+    const capEl = document.getElementById("lightboxCaption");
+    const closeBtn = document.getElementById("lightboxCloseBtn");
+    if (!modal || !imgEl) return;
 
-  function renderShowcase() {
-    const info = DEMOS[currentCase];
+    const openLightbox = (src, caption) => {
+      if (!src) return;
+      imgEl.src = src;
+      capEl.textContent = caption || "";
+      modal.classList.add("open");
+    };
+
+    const closeLightbox = () => {
+      modal.classList.remove("open");
+    };
+
+    document.addEventListener("click", (e) => {
+      const triggerWrap = e.target.closest("[data-lightbox-trigger]");
+      if (triggerWrap) {
+        const img = triggerWrap.querySelector("img");
+        const panel = triggerWrap.closest(".figure-panel");
+        const cap = panel ? panel.querySelector(".figure-caption")?.textContent?.trim() : img?.alt;
+        if (img) openLightbox(img.src, cap);
+        return;
+      }
+      const directImg = e.target.closest("img[data-lightbox-img]");
+      if (directImg && directImg.src && directImg.style.display !== "none") {
+        openLightbox(directImg.src, directImg.alt || "");
+      }
+    });
+
+    if (closeBtn) closeBtn.addEventListener("click", closeLightbox);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) {
+        closeLightbox();
+      }
+    });
+  }
+
+  /* ---------- Hero Flagship Case Stage ---------- */
+  function renderHeroCase() {
+    const info = DEMOS[heroCaseId];
     if (!info) return;
-    const beforeImg = document.getElementById("showcaseBeforeImg");
-    const afterImg = document.getElementById("showcaseAfterImg");
-    const hmImg = document.getElementById("showcaseHeatmapImg");
+    const catBadge = document.getElementById("heroCaseCat");
+    const titleEl = document.getElementById("heroCaseTitle");
+    const apEl = document.getElementById("heroCaseAp");
+    const metricsEl = document.getElementById("heroMetricsTag");
+    const beforeImg = document.getElementById("heroBeforeImg");
+    const afterImg = document.getElementById("heroAfterImg");
+
+    if (catBadge) {
+      catBadge.textContent = info.category_label;
+      catBadge.dataset.cat = info.category;
+    }
+    if (titleEl) titleEl.textContent = `${info.title} · ${info.subtitle}`;
+    if (apEl) apEl.textContent = info.ap;
+    if (metricsEl) {
+      metricsEl.textContent = `AAD ${info.aad.toFixed(4)} · LD ${info.ld.toFixed(2)} · MS ${info.ms_ssim.toFixed(4)}`;
+    }
+    if (beforeImg) beforeImg.src = info.input;
+    if (afterImg) afterImg.src = info.pred;
+
+    document.querySelectorAll("#heroFlagshipRail .rail-card").forEach((card) => {
+      card.classList.toggle("active", card.dataset.heroCase === heroCaseId);
+    });
+  }
+
+  function renderHeroRail() {
+    const rail = document.getElementById("heroFlagshipRail");
+    if (!rail) return;
+    const entries = Object.entries(DEMOS).filter(([, v]) => v.hero);
+    const chosen = entries.length >= 4 ? entries.slice(0, 4) : Object.entries(DEMOS).slice(0, 4);
+
+    rail.innerHTML = "";
+    for (const [id, info] of chosen) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `rail-card${id === heroCaseId ? " active" : ""}`;
+      btn.dataset.heroCase = id;
+      btn.innerHTML = `
+        <img class="rail-thumb" src="${info.thumb || info.input}" alt="${info.title}" />
+        <div class="rail-card-body">
+          <div class="rail-card-top">
+            <span class="rail-card-title">${info.title}</span>
+            <span class="cat-badge" data-cat="${info.category}">${info.category_label}</span>
+          </div>
+          <div class="rail-card-sub">${info.subtitle || ""}</div>
+          <div class="rail-card-meta">
+            <span class="rail-score">AAD ${info.aad.toFixed(4)}</span>
+            <span class="rail-sub">${info.ap.replace("AP = ", "AP ")}</span>
+          </div>
+        </div>
+      `;
+      btn.addEventListener("click", () => {
+        heroCaseId = id;
+        renderHeroCase();
+      });
+      rail.appendChild(btn);
+    }
+  }
+
+  function initHeroTeaser() {
+    renderHeroRail();
+    renderHeroCase();
+    const tryBtn = document.getElementById("heroTryStudioBtn");
+    if (tryBtn) {
+      tryBtn.addEventListener("click", () => {
+        if (loadSampleIntoStudioFn) {
+          loadSampleIntoStudioFn(heroCaseId, true);
+        }
+        document.getElementById("live-demo")?.scrollIntoView({ behavior: "smooth" });
+      });
+    }
+  }
+
+  /* ---------- Qualitative Inspection Showcase (12 Cases + Side Rail) ---------- */
+  function renderShowcaseView() {
+    const info = DEMOS[showcaseCaseId];
+    if (!info) return;
+
+    const catBadge = document.getElementById("showcaseCatBadge");
     const cap = document.getElementById("showcaseCaption");
+    const apTag = document.getElementById("caseSettingTag");
     const modeLbl = document.getElementById("showcaseModeLabel");
     const rightTag = document.getElementById("showcaseRightTag");
-    const apTag = document.getElementById("caseSettingTag");
+    const sliderWrap = document.getElementById("showcaseSliderWrap");
+    const threeUpWrap = document.getElementById("showcaseThreeUpWrap");
+
+    const beforeImg = document.getElementById("showcaseBeforeImg");
+    const afterImg = document.getElementById("showcaseAfterImg");
+    const tIn = document.getElementById("threeUpInput");
+    const tPred = document.getElementById("threeUpPred");
+    const tAad = document.getElementById("threeUpAad");
+
+    if (catBadge) {
+      catBadge.textContent = info.category_label;
+      catBadge.dataset.cat = info.category;
+    }
+    if (cap) cap.textContent = `${info.title} · ${info.subtitle}`;
+    if (apTag) apTag.textContent = info.ap;
+
+    if (showcaseMode === "threeup") {
+      if (sliderWrap) sliderWrap.style.display = "none";
+      if (threeUpWrap) threeUpWrap.style.display = "block";
+      if (modeLbl) modeLbl.textContent = "3-Up Comparison (Click any panel to zoom)";
+    } else {
+      if (sliderWrap) sliderWrap.style.display = "block";
+      if (threeUpWrap) threeUpWrap.style.display = "none";
+      if (modeLbl) modeLbl.textContent = showcaseMode === "aad" ? "Input vs. AAD Error Heatmap" : "Input vs. Dewarped Output";
+      if (rightTag) rightTag.textContent = showcaseMode === "aad" ? "AAD Heatmap" : "AADD Full";
+    }
 
     if (beforeImg) beforeImg.src = info.input;
-    if (afterImg) afterImg.src = currentMode === "aad" ? info.aad_img : info.pred;
-    if (hmImg) hmImg.src = info.aad_img;
-    if (cap) cap.textContent = info.caption;
-    if (modeLbl) modeLbl.textContent = currentMode === "aad" ? "AAD Error Heatmap" : "Dewarped Output";
-    if (rightTag) rightTag.textContent = currentMode === "aad" ? "AAD Heatmap" : "AADD Full";
-    if (apTag) apTag.textContent = info.ap;
+    if (afterImg) afterImg.src = showcaseMode === "aad" ? info.aad_img : info.pred;
+    if (tIn) tIn.src = info.input;
+    if (tPred) tPred.src = info.pred;
+    if (tAad) tAad.src = info.aad_img;
 
     document.getElementById("mMs").textContent = info.ms_ssim.toFixed(4);
     document.getElementById("mLd").textContent = info.ld.toFixed(3);
     document.getElementById("mAd").textContent = info.ad.toFixed(4);
     document.getElementById("mAad").textContent = `${info.aad.toFixed(4)} (${info.aad_h.toFixed(3)} / ${info.aad_v.toFixed(3)})`;
+
+    document.querySelectorAll("#showcaseCaseRail .rail-card").forEach((card) => {
+      card.classList.toggle("active", card.dataset.showcaseCase === showcaseCaseId);
+    });
   }
 
-  function initShowcaseTabs() {
-    document.querySelectorAll("#caseTabs .tab-btn").forEach((btn) => {
+  function renderShowcaseRail() {
+    const rail = document.getElementById("showcaseCaseRail");
+    const countLbl = document.getElementById("showcaseRailCount");
+    if (!rail) return;
+
+    const allEntries = Object.entries(DEMOS);
+    const filtered = showcaseCatFilter === "all"
+      ? allEntries
+      : allEntries.filter(([, v]) => v.category === showcaseCatFilter);
+
+    if (filtered.length && !filtered.some(([id]) => id === showcaseCaseId)) {
+      showcaseCaseId = filtered[0][0];
+    }
+    if (countLbl) countLbl.textContent = `${filtered.length} shown`;
+
+    // Update category filter pill counts dynamically
+    const counts = { all: allEntries.length, docunet: 0, dir300: 0, docreal: 0, uvdoc: 0 };
+    for (const [, v] of allEntries) {
+      if (counts[v.category] !== undefined) counts[v.category]++;
+    }
+    document.querySelectorAll("#showcaseCategoryTabs .tab-btn").forEach((btn) => {
+      const cat = btn.dataset.cat;
+      const base = cat === "all" ? "All" : cat === "docunet" ? "DocUNet" : cat === "dir300" ? "DIR300" : cat === "docreal" ? "DocReal CN" : "UVDoc";
+      btn.textContent = `${base} (${counts[cat] || 0})`;
+    });
+
+    rail.innerHTML = "";
+    for (const [id, info] of filtered) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `rail-card${id === showcaseCaseId ? " active" : ""}`;
+      btn.dataset.showcaseCase = id;
+      btn.innerHTML = `
+        <img class="rail-thumb" src="${info.thumb || info.input}" alt="${info.title}" loading="lazy" />
+        <div class="rail-card-body">
+          <div class="rail-card-top">
+            <span class="rail-card-title">${info.title}</span>
+            <span class="cat-badge" data-cat="${info.category}">${info.category_label}</span>
+          </div>
+          <div class="rail-card-sub">${info.subtitle || ""}</div>
+          <div class="rail-card-meta">
+            <span class="rail-score">AAD ${info.aad.toFixed(4)}</span>
+            <span class="rail-sub">MS ${info.ms_ssim.toFixed(2)}</span>
+          </div>
+        </div>
+      `;
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#caseTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        showcaseCaseId = id;
+        renderShowcaseView();
+      });
+      rail.appendChild(btn);
+    }
+    renderShowcaseView();
+  }
+
+  function initShowcase() {
+    document.querySelectorAll("#showcaseCategoryTabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#showcaseCategoryTabs .tab-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        currentCase = btn.dataset.case;
-        renderShowcase();
+        showcaseCatFilter = btn.dataset.cat;
+        renderShowcaseRail();
       });
     });
 
@@ -131,38 +546,61 @@
       btn.addEventListener("click", () => {
         document.querySelectorAll("#modeTabs .tab-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        currentMode = btn.dataset.mode;
-        renderShowcase();
+        showcaseMode = btn.dataset.mode;
+        renderShowcaseView();
       });
     });
 
-    fetch("assets/demos/demos.json")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json) => {
-        if (json && typeof json === "object") {
-          DEMOS = Object.assign(DEMOS, json);
-          const heroTag = document.getElementById("heroMetricsTag");
-          if (heroTag && DEMOS.docunet_1_1) {
-            heroTag.textContent = `AAD ${DEMOS.docunet_1_1.aad.toFixed(4)} · LD ${DEMOS.docunet_1_1.ld.toFixed(2)}`;
-          }
-          renderShowcase();
+    const openStudioBtn = document.getElementById("openInStudioBtn");
+    if (openStudioBtn) {
+      openStudioBtn.addEventListener("click", () => {
+        if (loadSampleIntoStudioFn) {
+          loadSampleIntoStudioFn(showcaseCaseId, false);
         }
-      })
-      .catch(() => {});
+        document.getElementById("live-demo")?.scrollIntoView({ behavior: "smooth" });
+      });
+    }
 
-    renderShowcase();
+    renderShowcaseRail();
   }
 
+  /* ---------- Benchmarks Filter (DocUNet, DIR300, UVDoc S1) ---------- */
   function initTableFilter() {
+    const mainWrap = document.getElementById("mainBenchTableWrap");
+    const uvWrap = document.getElementById("uvdocBenchTableWrap");
     const table = document.getElementById("quantTable");
-    if (!table) return;
+    if (!table || !mainWrap || !uvWrap) return;
+
     document.querySelectorAll("#tableFilter .tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#tableFilter .tab-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const mode = btn.dataset.bench;
-        table.querySelectorAll(".col-docunet").forEach((el) => el.classList.toggle("hidden-col", mode === "dir300"));
-        table.querySelectorAll(".col-dir300").forEach((el) => el.classList.toggle("hidden-col", mode === "docunet"));
+        if (mode === "uvdoc") {
+          mainWrap.style.display = "none";
+          uvWrap.style.display = "block";
+        } else {
+          uvWrap.style.display = "none";
+          mainWrap.style.display = "block";
+          table.querySelectorAll(".col-docunet").forEach((el) => el.classList.toggle("hidden-col", mode === "dir300"));
+          table.querySelectorAll(".col-dir300").forEach((el) => el.classList.toggle("hidden-col", mode === "docunet"));
+        }
+      });
+    });
+  }
+
+  /* ---------- BibTeX Tabs & Copy Buttons ---------- */
+  function initBibTabs() {
+    const codeBlock = document.getElementById("bibCodeBlock");
+    if (!codeBlock) return;
+    document.querySelectorAll("#bibTabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#bibTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const key = btn.dataset.bib;
+        if (BIBTEX_ENTRIES[key]) {
+          codeBlock.textContent = BIBTEX_ENTRIES[key];
+        }
       });
     });
   }
@@ -175,7 +613,7 @@
         try {
           await navigator.clipboard.writeText(target.textContent);
           const orig = btn.textContent;
-          btn.textContent = "Copied";
+          btn.textContent = "Copied!";
           setTimeout(() => { btn.textContent = orig; }, 1600);
         } catch (_err) {}
       });
@@ -376,7 +814,6 @@
       const alpha = Math.cos(rad);
       const beta = Math.sin(rad);
 
-      // Match cv2.getRotationMatrix2D((cx, cy), angle, 1.0)
       let m00 = alpha, m01 = beta, m02 = (1.0 - alpha) * rect.cx - beta * rect.cy;
       let m10 = -beta, m11 = alpha, m12 = beta * rect.cx + (1.0 - alpha) * rect.cy;
 
@@ -594,13 +1031,24 @@
     const inDimLabel = document.getElementById("inDimLabel");
     const outDimLabel = document.getElementById("outDimLabel");
     const inferMeta = document.getElementById("inferMeta");
+    const activeSampleTag = document.getElementById("studioActiveSampleTag");
+    const studioSideBySide = document.getElementById("studioSideBySide");
+    const studioSliderWrap = document.getElementById("studioSliderWrap");
+    const studioCompareBefore = document.getElementById("studioCompareBefore");
+    const studioCompareAfter = document.getElementById("studioCompareAfter");
 
     let activeBlob = null;
     let activeObjectUrl = null;
     let activeFilename = "document.png";
-    const defaultOrigin = window.location.protocol.startsWith("http") && !window.location.hostname.endsWith("hf.space") && !window.location.hostname.endsWith("github.io")
-      ? window.location.origin
-      : "http://127.0.0.1:7865";
+    let hasOutput = false;
+    let studioViewMode = "side";
+
+    const defaultOrigin =
+      window.location.protocol.startsWith("http") &&
+      !window.location.hostname.endsWith("hf.space") &&
+      !window.location.hostname.endsWith("github.io")
+        ? window.location.origin
+        : "http://127.0.0.1:7865";
     apiBaseInput.value = defaultOrigin;
 
     const normalizeBase = (raw) => raw.trim().replace(/\/+$/, "");
@@ -641,8 +1089,33 @@
       }
     }
 
-    // If opened directly from a local/hosted FastAPI app.py server, auto-prefer Remote GPU API
-    if (window.location.protocol.startsWith("http") && !window.location.hostname.endsWith("hf.space") && !window.location.hostname.endsWith("github.io")) {
+    function updateStudioView() {
+      if (studioViewMode === "slider" && hasOutput) {
+        studioSideBySide.style.display = "none";
+        studioSliderWrap.style.display = "block";
+      } else {
+        studioSliderWrap.style.display = "none";
+        studioSideBySide.style.display = "grid";
+      }
+    }
+
+    document.querySelectorAll("#studioViewTabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#studioViewTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        studioViewMode = btn.dataset.studioView;
+        if (studioViewMode === "slider" && !hasOutput) {
+          inferMeta.textContent = "Run inference first to activate interactive slider comparison.";
+        }
+        updateStudioView();
+      });
+    });
+
+    if (
+      window.location.protocol.startsWith("http") &&
+      !window.location.hostname.endsWith("hf.space") &&
+      !window.location.hostname.endsWith("github.io")
+    ) {
       fetch(`${window.location.origin}/api/health`)
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
@@ -659,9 +1132,10 @@
     apiConnectBtn.addEventListener("click", () => checkApiHealth(apiBaseInput.value));
     updateEngineUI();
 
-    function setInputFile(blob, name) {
+    function setInputFile(blob, name, labelTag) {
       activeBlob = blob;
       activeFilename = name || "document.png";
+      hasOutput = false;
       if (activeObjectUrl) {
         URL.revokeObjectURL(activeObjectUrl);
       }
@@ -673,13 +1147,98 @@
       studioInputImg.src = objUrl;
       studioInputImg.style.display = "block";
       studioInputPlaceholder.style.display = "none";
+      if (studioCompareBefore) studioCompareBefore.src = objUrl;
+      if (activeSampleTag) activeSampleTag.textContent = labelTag ? `(${labelTag})` : "(Custom Upload)";
+
       studioOutputImg.style.display = "none";
       studioOutputPlaceholder.style.display = "block";
-      studioOutputPlaceholder.textContent = "Click 'Run AADD Dewarping' to rectify.";
+      studioOutputPlaceholder.textContent = "Click 'Run AADD Dewarping' to rectify this document.";
       outDimLabel.textContent = "--";
       downloadOutBtn.style.display = "none";
-      inferMeta.textContent = "";
+      updateStudioView();
     }
+
+    async function loadSampleIntoStudio(caseId, autoRun) {
+      const info = DEMOS[caseId];
+      if (!info) return;
+      studioActiveId = caseId;
+      document.querySelectorAll("#studioSampleRail .rail-card").forEach((c) => {
+        c.classList.toggle("active", c.dataset.studioCase === caseId);
+      });
+      if (info.ap_value !== undefined) {
+        presetSelect.value = info.ap_value;
+      }
+      try {
+        const resp = await fetch(info.input);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const blob = await resp.blob();
+        setInputFile(blob, info.input.split("/").pop(), info.title);
+        inferMeta.textContent = `Loaded ${info.title} (${info.ap}) — click 'Run AADD Dewarping' or inspect output.`;
+        if (autoRun) {
+          runBtn.click();
+        }
+      } catch (_err) {
+        inferMeta.textContent = "Could not load bundled sample under file:// — drag & drop any local image instead.";
+      }
+    }
+    loadSampleIntoStudioFn = loadSampleIntoStudio;
+
+    function renderStudioSampleRail() {
+      const rail = document.getElementById("studioSampleRail");
+      if (!rail) return;
+      const entries = Object.entries(DEMOS);
+      const filtered = studioCatFilter === "all"
+        ? entries
+        : entries.filter(([, v]) => v.category === studioCatFilter);
+
+      rail.innerHTML = "";
+      for (const [id, info] of filtered) {
+        const card = document.createElement("div");
+        card.className = `rail-card${id === studioActiveId ? " active" : ""}`;
+        card.dataset.studioCase = id;
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.innerHTML = `
+          <img class="rail-thumb" src="${info.thumb || info.input}" alt="${info.title}" loading="lazy" />
+          <div class="rail-card-body">
+            <div class="rail-card-top">
+              <span class="rail-card-title">${info.title}</span>
+              <span class="cat-badge" data-cat="${info.category}">${info.category_label}</span>
+            </div>
+            <div class="rail-card-sub">${info.subtitle || ""}</div>
+            <div class="rail-card-meta">
+              <span class="rail-sub">${info.ap.replace("AP = ", "AP ")}</span>
+              <button class="rail-run-btn" type="button" data-quick-run="${id}">Run →</button>
+            </div>
+          </div>
+        `;
+        card.addEventListener("click", (e) => {
+          const quickRunBtn = e.target.closest("[data-quick-run]");
+          if (quickRunBtn) {
+            e.stopPropagation();
+            loadSampleIntoStudio(id, true);
+          } else {
+            loadSampleIntoStudio(id, false);
+          }
+        });
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            loadSampleIntoStudio(id, false);
+          }
+        });
+        rail.appendChild(card);
+      }
+    }
+
+    document.querySelectorAll("#studioCategoryTabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#studioCategoryTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        studioCatFilter = btn.dataset.cat;
+        renderStudioSampleRail();
+      });
+    });
 
     dropZone.addEventListener("click", () => fileInput.click());
     dropZone.addEventListener("dragover", (e) => {
@@ -691,35 +1250,28 @@
       e.preventDefault();
       dropZone.classList.remove("dragover");
       if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        setInputFile(e.dataTransfer.files[0], e.dataTransfer.files[0].name);
+        studioActiveId = "";
+        renderStudioSampleRail();
+        setInputFile(e.dataTransfer.files[0], e.dataTransfer.files[0].name, null);
       }
     });
     fileInput.addEventListener("change", () => {
       if (fileInput.files && fileInput.files[0]) {
-        setInputFile(fileInput.files[0], fileInput.files[0].name);
+        studioActiveId = "";
+        renderStudioSampleRail();
+        setInputFile(fileInput.files[0], fileInput.files[0].name, null);
       }
-    });
-
-    document.querySelectorAll(".sample-pick").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        presetSelect.value = btn.dataset.ap;
-        try {
-          const r = await fetch(btn.dataset.sample);
-          const blob = await r.blob();
-          setInputFile(blob, btn.dataset.sample.split("/").pop());
-        } catch (_err) {
-          inferMeta.textContent = "Could not load sample automatically under file:// — drag & drop any image instead.";
-        }
-      });
     });
 
     runBtn.addEventListener("click", async () => {
       if (!activeBlob) {
-        inferMeta.textContent = "Please choose an input document image or click a bundled sample first.";
+        inferMeta.textContent = "Please choose an input document image or click a sample on the right.";
         return;
       }
       runBtn.disabled = true;
       runBtn.textContent = "Dewarping...";
+      hasOutput = false;
+      updateStudioView();
       studioOutputImg.style.display = "none";
       studioOutputPlaceholder.style.display = "block";
 
@@ -728,6 +1280,7 @@
       const modelKey = modelSelect.value;
 
       try {
+        let outUrl, outW, outH, elapsedText;
         if (engineSelect.value === "onnx") {
           const res = await BrowserAADDEngine.dewarpBlob(
             activeBlob,
@@ -738,15 +1291,12 @@
               inferMeta.textContent = msg;
             }
           );
-          studioOutputImg.src = res.dataUrl;
-          studioOutputImg.style.display = "block";
-          studioOutputPlaceholder.style.display = "none";
-          outDimLabel.textContent = `${res.width} × ${res.height}`;
-          downloadOutBtn.href = res.dataUrl;
-          downloadOutBtn.style.display = "inline-flex";
+          outUrl = res.dataUrl;
+          outW = res.width;
+          outH = res.height;
+          elapsedText = `Completed in browser (${res.elapsedMs} ms) | model=${modelKey} | ap_margins=${JSON.stringify(apMargins)}`;
           apiDot.className = "status-dot online";
           apiStatusText.textContent = "Ready · In-Browser ONNX Runtime (WASM)";
-          inferMeta.textContent = `Completed in browser (${res.elapsedMs} ms) | model=${modelKey} | ap_margins=${JSON.stringify(apMargins)}`;
         } else {
           const targetBase = normalizeBase(apiBaseInput.value || defaultOrigin);
           studioOutputPlaceholder.textContent = "Running AADD neural unwarping + AP on GPU backend...";
@@ -759,15 +1309,22 @@
           const resp = await fetch(`${targetBase}/api/dewarp`, { method: "POST", body: fd });
           if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${await resp.text()}`);
           const data = await resp.json();
-          const dataUrl = `data:image/png;base64,${data.image_base64}`;
-          studioOutputImg.src = dataUrl;
-          studioOutputImg.style.display = "block";
-          studioOutputPlaceholder.style.display = "none";
-          outDimLabel.textContent = `${data.width} × ${data.height}`;
-          downloadOutBtn.href = dataUrl;
-          downloadOutBtn.style.display = "inline-flex";
-          inferMeta.textContent = `Completed in ${data.elapsed_ms} ms | model=${data.model} | ap_margins=${JSON.stringify(data.ap_margins)}`;
+          outUrl = `data:image/png;base64,${data.image_base64}`;
+          outW = data.width;
+          outH = data.height;
+          elapsedText = `Completed in ${data.elapsed_ms} ms | model=${data.model} | ap_margins=${JSON.stringify(data.ap_margins)}`;
         }
+
+        studioOutputImg.src = outUrl;
+        studioOutputImg.style.display = "block";
+        studioOutputPlaceholder.style.display = "none";
+        if (studioCompareAfter) studioCompareAfter.src = outUrl;
+        hasOutput = true;
+        outDimLabel.textContent = `${outW} × ${outH}`;
+        downloadOutBtn.href = outUrl;
+        downloadOutBtn.style.display = "inline-flex";
+        inferMeta.textContent = elapsedText;
+        updateStudioView();
       } catch (err) {
         studioOutputPlaceholder.textContent = `Error: ${err.message}`;
         inferMeta.textContent = `Inference failed (${err.message}).`;
@@ -776,14 +1333,37 @@
         runBtn.textContent = "Run AADD Dewarping";
       }
     });
+
+    renderStudioSampleRail();
+    if (window.location.protocol.startsWith("http")) {
+      loadSampleIntoStudio("docunet_1_1", false);
+    }
+    return renderStudioSampleRail;
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     initSliders();
-    initShowcaseTabs();
+    initLightbox();
+    initHeroTeaser();
+    initShowcase();
     initTableFilter();
+    initBibTabs();
     initCopyButtons();
-    initStudio();
+    const refreshStudioRail = initStudio();
+
+    fetch("assets/demos/demos.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (json && typeof json === "object" && Object.keys(json).length > 0) {
+          DEMOS = json;
+          renderHeroRail();
+          renderHeroCase();
+          renderShowcaseRail();
+          if (refreshStudioRail) refreshStudioRail();
+        }
+      })
+      .catch(() => {});
+
     if (typeof window.renderMathInElement === "function") {
       window.renderMathInElement(document.body, {
         delimiters: [

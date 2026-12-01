@@ -1,16 +1,18 @@
 # Axis-Aligned Document Dewarping (AAAI 2026 Oral)
 
-[![AAAI 2026](https://img.shields.io/badge/AAAI%202026-Oral-red.svg)](https://aaai.org/)
+[![AAAI 2026](https://img.shields.io/badge/AAAI%202026-Oral%20(Vol.%2040%20No.%2012)-red.svg)](https://ojs.aaai.org/index.php/AAAI/article/view/37933)
+[![DOI](https://img.shields.io/badge/DOI-10.1609%2Faaai.v40i12.37933-1B4DFF.svg)](https://doi.org/10.1609/aaai.v40i12.37933)
 [![arXiv](https://img.shields.io/badge/arXiv-2507.15000-b31b1b.svg)](https://arxiv.org/abs/2507.15000)
 [![HF Live Space](https://img.shields.io/badge/🤗%20HuggingFace-Live%20Demo-FFD21E.svg)](https://huggingface.co/spaces/Chao-Yun/AADD)
 [![HF Models](https://img.shields.io/badge/🤗%20HuggingFace-Models-blue.svg)](https://huggingface.co/Chao-Yun/AADD)
 [![Project Page](https://img.shields.io/badge/Project-Page-1B4DFF.svg)](https://chaoyunwang.github.io/AADD/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Official clean codebase and interactive demo for **"Axis-Aligned Document Dewarping" (AADD)**, accepted to **AAAI 2026 (<font color="red">Oral Presentation</font>)**.
+Official clean codebase and interactive demo for **"Axis-Aligned Document Dewarping" (AADD)**, accepted to **AAAI 2026 (<font color="red">Oral Presentation</font>)** (*Proceedings of the AAAI Conference on Artificial Intelligence*, Vol. 40, No. 12, pp. 9702–9710).
 
 > **Authors**: Chaoyun Wang¹, I-Chao Shen², Takeo Igarashi², Caigui Jiang¹\*  
 > **Institutes**: ¹Xi'an Jiaotong University · ²The University of Tokyo  
+> **Official AAAI 2026 Paper**: https://ojs.aaai.org/index.php/AAAI/article/view/37933 ([arXiv:2507.15000](https://arxiv.org/abs/2507.15000))  
 > **Live Unified Demo (HF Space)**: https://huggingface.co/spaces/Chao-Yun/AADD ([Direct App](https://chao-yun-aadd.static.hf.space/))  
 > **Model Weights (`.pkl` & `.onnx`)**: https://huggingface.co/Chao-Yun/AADD  
 > **Project Webpage**: https://chaoyunwang.github.io/AADD/
@@ -228,8 +230,13 @@ Add `--run-ocr` to `evaluate_benchmark.py` when `tesseract` is available. By def
 @inproceedings{wang2026aadd,
   title     = {Axis-Aligned Document Dewarping},
   author    = {Wang, Chaoyun and Shen, I-Chao and Igarashi, Takeo and Jiang, Caigui},
-  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
-  year      = {2026}
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume    = {40},
+  number    = {12},
+  pages     = {9702--9710},
+  year      = {2026},
+  doi       = {10.1609/aaai.v40i12.37933},
+  url       = {https://ojs.aaai.org/index.php/AAAI/article/view/37933}
 }
 ```
 
