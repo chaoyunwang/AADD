@@ -21,7 +21,15 @@
     "ad": 0.203648,
     "aad": 0.074724,
     "aad_h": 0.026894,
-    "aad_v": 0.055751
+    "aad_v": 0.055751,
+    "base_pred": "assets/demos/docunet_1_1_base_pred.jpg",
+    "base_aad_img": "assets/demos/docunet_1_1_base_aad.jpg",
+    "base_ms_ssim": 0.427487,
+    "base_ld": 6.737739,
+    "base_ad": 0.239028,
+    "base_aad": 0.08775,
+    "base_aad_h": 0.043282,
+    "base_aad_v": 0.055163
   },
   "docunet_10_1": {
     "title": "DocUNet #10_1",
@@ -93,7 +101,15 @@
     "ad": 0.161027,
     "aad": 0.086725,
     "aad_h": 0.019024,
-    "aad_v": 0.073725
+    "aad_v": 0.073725,
+    "base_pred": "assets/demos/docunet_32_1_base_pred.jpg",
+    "base_aad_img": "assets/demos/docunet_32_1_base_aad.jpg",
+    "base_ms_ssim": 0.65302,
+    "base_ld": 2.564167,
+    "base_ad": 0.187129,
+    "base_aad": 0.106039,
+    "base_aad_h": 0.033419,
+    "base_aad_v": 0.084221
   },
   "dir300_1": {
     "title": "DIR300 #1",
@@ -141,7 +157,15 @@
     "ad": 0.117911,
     "aad": 0.064109,
     "aad_h": 0.033574,
-    "aad_v": 0.039404
+    "aad_v": 0.039404,
+    "base_pred": "assets/demos/dir300_53_base_pred.jpg",
+    "base_aad_img": "assets/demos/dir300_53_base_aad.jpg",
+    "base_ms_ssim": 0.74082,
+    "base_ld": 2.779638,
+    "base_ad": 0.154515,
+    "base_aad": 0.093963,
+    "base_aad_h": 0.053756,
+    "base_aad_v": 0.055579
   },
   "dir300_12": {
     "title": "DIR300 #12",
@@ -189,7 +213,15 @@
     "ad": 0.170607,
     "aad": 0.037831,
     "aad_h": 0.022242,
-    "aad_v": 0.02098
+    "aad_v": 0.02098,
+    "base_pred": "assets/demos/dir300_148_base_pred.jpg",
+    "base_aad_img": "assets/demos/dir300_148_base_aad.jpg",
+    "base_ms_ssim": 0.669986,
+    "base_ld": 3.70684,
+    "base_ad": 0.184097,
+    "base_aad": 0.054984,
+    "base_aad_h": 0.034947,
+    "base_aad_v": 0.028976
   },
   "docreal_7_1": {
     "title": "DocReal #7_1",

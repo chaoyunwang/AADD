@@ -65,7 +65,7 @@
             <span>Caigui Jiang<sup>1*</sup></span>
           </div>
           <div class="affiliations">
-            <sup>1</sup>National Key Laboratory of Human-Machine Hybrid Augmented Intelligence, National Engineering Research Center of Visual Information and Applications, and Institute of Artificial Intelligence and Robotics, Xi'an Jiaotong University ·
+            <sup>1</sup>National Key Lab of Human-Machine Hybrid Augmented Intelligence, Xi'an Jiaotong University ·
             <sup>2</sup>The University of Tokyo · <sup>*</sup>Corresponding Author
           </div>
 
@@ -450,6 +450,72 @@
           </aside>
         </div>
 
+        <!-- Interactive Ablation Comparison Slider: Baseline (w/o AL, AP) vs AADD Full (AL + AP) -->
+        <div class="ablation-panel" id="ablationCompareSection">
+          <div class="ablation-header">
+            <div>
+              <div class="section-kicker" style="margin-bottom:0.15rem;">Interactive Ablation · What $\mathcal{L}_{\mathrm{AL}}$ &amp; $\mathrm{AP}$ Fix</div>
+              <h3>Baseline (w/o AL, AP) vs. AADD Full (AL + AP)</h3>
+            </div>
+            <div class="cta-row left" style="gap:0.5rem;">
+              <div class="tab-group" id="ablationCaseTabs">
+                <button class="tab-btn active" type="button" data-ablation-case="docunet_1_1">DocUNet #1_1</button>
+                <button class="tab-btn" type="button" data-ablation-case="docunet_32_1">DocUNet #32_1</button>
+                <button class="tab-btn" type="button" data-ablation-case="dir300_53">DIR300 #53</button>
+                <button class="tab-btn" type="button" data-ablation-case="dir300_148">DIR300 #148</button>
+              </div>
+              <div class="tab-group" id="ablationModeTabs">
+                <button class="tab-btn active" type="button" data-ablation-mode="pred">Dewarped Output</button>
+                <button class="tab-btn" type="button" data-ablation-mode="aad">AAD Error Heatmap</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ablation-grid">
+            <div class="compare-box" data-compare="ablation" style="max-height:460px;">
+              <img id="ablationBeforeImg" src="assets/demos/docunet_1_1_base_pred.jpg" alt="Baseline w/o AL, AP output" />
+              <div class="compare-after-wrap">
+                <img id="ablationAfterImg" src="assets/demos/docunet_1_1_pred.jpg" alt="AADD Full output" />
+              </div>
+              <div class="compare-divider"></div>
+              <div class="compare-handle">↔</div>
+              <span class="compare-tag left" id="ablationLeftTag">Baseline (w/o AL, AP)</span>
+              <span class="compare-tag right" id="ablationRightTag">AADD Full (AL + AP)</span>
+              <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Compare Baseline and AADD Full outputs" />
+            </div>
+
+            <div class="ablation-delta-panel">
+              <div>
+                <div class="rail-header" style="margin-bottom:0.65rem;">
+                  <span class="rail-title">Quantitative Delta</span>
+                  <span class="rail-sub" id="ablationCaseMeta">DocUNet #1_1 · AP = [0.06]</span>
+                </div>
+                <div class="ablation-delta-list">
+                  <div class="ablation-delta-row">
+                    <div class="row-head"><span>AAD ↓ (Axis-Aligned Distortion)</span><span class="delta-badge" id="ablationAadGain">-14.8%</span></div>
+                    <div class="row-vals" id="ablationAadDelta">0.0877 → 0.0747</div>
+                  </div>
+                  <div class="ablation-delta-row">
+                    <div class="row-head"><span>LD ↓ (Local Distortion)</span><span class="delta-badge" id="ablationLdGain">-25.6%</span></div>
+                    <div class="row-vals" id="ablationLdDelta">6.738 → 5.011</div>
+                  </div>
+                  <div class="ablation-delta-row">
+                    <div class="row-head"><span>AD ↓ (Aligned Distortion)</span><span class="delta-badge" id="ablationAdGain">--</span></div>
+                    <div class="row-vals" id="ablationAdDelta">--</div>
+                  </div>
+                  <div class="ablation-delta-row">
+                    <div class="row-head"><span>MS-SSIM ↑ (Structural Similarity)</span><span class="delta-badge" id="ablationMsGain">--</span></div>
+                    <div class="row-vals" id="ablationMsDelta">--</div>
+                  </div>
+                </div>
+              </div>
+              <p style="margin:0;font-size:0.8rem;color:var(--ink-muted);">
+                Drag across the divider to see how $\mathcal{L}_{\mathrm{AL}}$ straightens wavy text rows and $\mathrm{AP}$ removes residual framing tilt/scale error compared to the `w/o AL, AP` baseline.
+              </p>
+            </div>
+          </div>
+        </div>
+
         <div class="figure-two-col" style="margin-top:1.75rem;">
           <div class="figure-panel">
             <div class="zoomable-wrap" data-lightbox-trigger>
@@ -586,6 +652,16 @@
 
               <div class="infer-meta-bar">
                 <span id="inferMeta">Tip: Click any of the 12 samples on the right panel to auto-load its recommended AP setting and test live inference.</span>
+              </div>
+
+              <div class="progress-wrap" id="onnxProgressWrap" style="display:none;">
+                <div class="progress-head">
+                  <span id="onnxProgressText">Downloading ONNX weights (~31.6 MB)...</span>
+                  <span id="onnxProgressPct">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-bar" id="onnxProgressBar"></div>
+                </div>
               </div>
             </div>
 
@@ -791,6 +867,10 @@
             <span class="repro-chip">DocUNet: MS 0.544 · LD 6.143 · AD 0.278 · AAD 0.099 · ED 590.1 · CER 0.148</span>
             <span class="repro-chip">DIR300: MS 0.702 · LD 4.286 · AD 0.133 · AAD 0.057</span>
           </div>
+        </div>
+
+        <div class="scope-banner">
+          <strong>Scope &amp; Practical Limitations:</strong> AADD operates on a fixed 45×31 2D backward sampling grid without modifying pixel photometry—extreme hand/object occlusions covering large text regions, severely torn non-rectangular cutouts, heavy specular glare, or coarse &gt;90° upside-down captures (beyond AP's ±45° orientation range) remain outside single-stage geometric rectification scope.
         </div>
       </div>
     </section>

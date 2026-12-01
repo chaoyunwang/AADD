@@ -51,6 +51,12 @@
       aad: 0.074724,
       aad_h: 0.026894,
       aad_v: 0.055751,
+      base_pred: "assets/demos/docunet_1_1_base_pred.jpg",
+      base_aad_img: "assets/demos/docunet_1_1_base_aad.jpg",
+      base_ms_ssim: 0.427487,
+      base_ld: 6.737739,
+      base_ad: 0.239028,
+      base_aad: 0.08775,
     },
     docunet_10_1: {
       title: "DocUNet #10_1",
@@ -111,6 +117,12 @@
       aad: 0.086725,
       aad_h: 0.019024,
       aad_v: 0.073725,
+      base_pred: "assets/demos/docunet_32_1_base_pred.jpg",
+      base_aad_img: "assets/demos/docunet_32_1_base_aad.jpg",
+      base_ms_ssim: 0.65302,
+      base_ld: 2.564167,
+      base_ad: 0.187129,
+      base_aad: 0.106039,
     },
     dir300_1: {
       title: "DIR300 #1",
@@ -151,6 +163,12 @@
       aad: 0.064109,
       aad_h: 0.033574,
       aad_v: 0.039404,
+      base_pred: "assets/demos/dir300_53_base_pred.jpg",
+      base_aad_img: "assets/demos/dir300_53_base_aad.jpg",
+      base_ms_ssim: 0.74082,
+      base_ld: 2.779638,
+      base_ad: 0.154515,
+      base_aad: 0.093963,
     },
     dir300_12: {
       title: "DIR300 #12",
@@ -191,6 +209,12 @@
       aad: 0.037831,
       aad_h: 0.022242,
       aad_v: 0.02098,
+      base_pred: "assets/demos/dir300_148_base_pred.jpg",
+      base_aad_img: "assets/demos/dir300_148_base_aad.jpg",
+      base_ms_ssim: 0.669986,
+      base_ld: 3.70684,
+      base_ad: 0.184097,
+      base_aad: 0.054984,
     },
     docreal_7_1: {
       title: "DocReal #7_1",
@@ -564,6 +588,67 @@
     renderShowcaseRail();
   }
 
+  /* ---------- Interactive Ablation: Baseline (w/o AL, AP) vs. AADD Full ---------- */
+  let ablationCaseId = "docunet_1_1";
+  let ablationMode = "pred";
+
+  function formatPctGain(baseVal, fullVal, lowerBetter) {
+    if (!baseVal || Number.isNaN(baseVal) || Number.isNaN(fullVal)) return "--";
+    const pct = lowerBetter ? ((baseVal - fullVal) / baseVal) * 100.0 : ((fullVal - baseVal) / baseVal) * 100.0;
+    const sign = pct >= 0 ? (lowerBetter ? "-" : "+") : (lowerBetter ? "+" : "-");
+    return `${sign}${Math.abs(pct).toFixed(1)}%`;
+  }
+
+  function renderAblationCompare() {
+    const info = DEMOS[ablationCaseId];
+    if (!info || !info.base_pred) return;
+
+    const bImg = document.getElementById("ablationBeforeImg");
+    const aImg = document.getElementById("ablationAfterImg");
+    const lTag = document.getElementById("ablationLeftTag");
+    const rTag = document.getElementById("ablationRightTag");
+    const meta = document.getElementById("ablationCaseMeta");
+
+    if (bImg) bImg.src = ablationMode === "aad" ? info.base_aad_img : info.base_pred;
+    if (aImg) aImg.src = ablationMode === "aad" ? info.aad_img : info.pred;
+    if (lTag) lTag.textContent = ablationMode === "aad" ? "Baseline AAD Map" : "Baseline (w/o AL, AP)";
+    if (rTag) rTag.textContent = ablationMode === "aad" ? "AADD Full AAD Map" : "AADD Full (AL + AP)";
+    if (meta) meta.textContent = `${info.title} · ${info.ap}`;
+
+    const setRow = (valId, gainId, bVal, fVal, dec, lowerBetter) => {
+      const vEl = document.getElementById(valId);
+      const gEl = document.getElementById(gainId);
+      if (vEl) vEl.textContent = `${bVal.toFixed(dec)} → ${fVal.toFixed(dec)}`;
+      if (gEl) gEl.textContent = formatPctGain(bVal, fVal, lowerBetter);
+    };
+    setRow("ablationAadDelta", "ablationAadGain", info.base_aad, info.aad, 4, true);
+    setRow("ablationLdDelta", "ablationLdGain", info.base_ld, info.ld, 3, true);
+    setRow("ablationAdDelta", "ablationAdGain", info.base_ad, info.ad, 4, true);
+    setRow("ablationMsDelta", "ablationMsGain", info.base_ms_ssim, info.ms_ssim, 4, false);
+  }
+
+  function initAblationCompare() {
+    document.querySelectorAll("#ablationCaseTabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#ablationCaseTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        ablationCaseId = btn.dataset.ablationCase;
+        renderAblationCompare();
+      });
+    });
+
+    document.querySelectorAll("#ablationModeTabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#ablationModeTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        ablationMode = btn.dataset.ablationMode;
+        renderAblationCompare();
+      });
+    });
+
+    renderAblationCompare();
+  }
+
   /* ---------- Benchmarks Filter (DocUNet, DIR300, UVDoc S1) ---------- */
   function initTableFilter() {
     const mainWrap = document.getElementById("mainBenchTableWrap");
@@ -632,7 +717,7 @@
       return `${HF_MODEL_BASE}/${fileName}`;
     },
 
-    async getSession(modelKey, onStatus) {
+    async getSession(modelKey, onStatus, onProgress) {
       if (!window.ort) {
         throw new Error("ONNX Runtime Web failed to load from CDN.");
       }
@@ -640,20 +725,54 @@
       window.ort.env.wasm.numThreads = 1;
 
       if (this.sessions.has(modelKey)) {
+        if (onProgress) onProgress(null);
         return this.sessions.get(modelKey);
       }
 
       const url = this.getModelUrl(modelKey);
       const label = modelKey === "wo_al" ? "aadd_wo_al.onnx" : "aadd_full.onnx";
-      if (onStatus) onStatus(`Downloading ${label} (~31 MB, cached by browser)...`);
+      if (onStatus) onStatus(`Downloading ${label} (~31.6 MB, cached by browser)...`);
+      if (onProgress) onProgress({ pct: 0, text: `Fetching ${label}...` });
+
       const resp = await fetch(url);
       if (!resp.ok) {
         throw new Error(`Failed to fetch ${label} (${resp.status})`);
       }
-      const buf = new Uint8Array(await resp.arrayBuffer());
+
+      let buf;
+      const contentLen = parseInt(resp.headers.get("content-length") || "0", 10);
+      if (resp.body && typeof resp.body.getReader === "function") {
+        const reader = resp.body.getReader();
+        const chunks = [];
+        let received = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          received += value.byteLength;
+          if (onProgress) {
+            const totalBytes = contentLen > 0 ? contentLen : 31601651;
+            const pct = Math.min(99, Math.round((received / totalBytes) * 100));
+            const mbDone = (received / (1024 * 1024)).toFixed(1);
+            const mbTot = (totalBytes / (1024 * 1024)).toFixed(1);
+            onProgress({ pct, text: `Downloading ${label} (${mbDone} / ${mbTot} MB)` });
+          }
+        }
+        buf = new Uint8Array(received);
+        let offset = 0;
+        for (const chunk of chunks) {
+          buf.set(chunk, offset);
+          offset += chunk.byteLength;
+        }
+      } else {
+        buf = new Uint8Array(await resp.arrayBuffer());
+      }
+
+      if (onProgress) onProgress({ pct: 100, text: `Initializing WASM runtime for ${label}...` });
       if (onStatus) onStatus(`Initializing WASM session for ${label}...`);
       const sess = await window.ort.InferenceSession.create(buf, { executionProviders: ["wasm"] });
       this.sessions.set(modelKey, sess);
+      if (onProgress) onProgress(null);
       return sess;
     },
 
@@ -976,8 +1095,8 @@
       return outCanvas;
     },
 
-    async dewarpBlob(blob, apMargins, modelKey, onStatus) {
-      const sess = await this.getSession(modelKey, onStatus);
+    async dewarpBlob(blob, apMargins, modelKey, onStatus, onProgress) {
+      const sess = await this.getSession(modelKey, onStatus, onProgress);
       const bmp = await createImageBitmap(blob);
       const srcCanvas = document.createElement("canvas");
       srcCanvas.width = bmp.width;
@@ -1282,6 +1401,10 @@
       try {
         let outUrl, outW, outH, elapsedText;
         if (engineSelect.value === "onnx") {
+          const progWrap = document.getElementById("onnxProgressWrap");
+          const progBar = document.getElementById("onnxProgressBar");
+          const progText = document.getElementById("onnxProgressText");
+          const progPct = document.getElementById("onnxProgressPct");
           const res = await BrowserAADDEngine.dewarpBlob(
             activeBlob,
             apMargins,
@@ -1289,6 +1412,17 @@
             (msg) => {
               studioOutputPlaceholder.textContent = msg;
               inferMeta.textContent = msg;
+            },
+            (p) => {
+              if (!progWrap) return;
+              if (!p) {
+                progWrap.style.display = "none";
+                return;
+              }
+              progWrap.style.display = "block";
+              if (progBar) progBar.style.width = `${p.pct}%`;
+              if (progText) progText.textContent = p.text;
+              if (progPct) progPct.textContent = `${p.pct}%`;
             }
           );
           outUrl = res.dataUrl;
@@ -1346,6 +1480,7 @@
     initLightbox();
     initHeroTeaser();
     initShowcase();
+    initAblationCompare();
     initTableFilter();
     initBibTabs();
     initCopyButtons();
@@ -1359,6 +1494,7 @@
           renderHeroRail();
           renderHeroCase();
           renderShowcaseRail();
+          renderAblationCompare();
           if (refreshStudioRail) refreshStudioRail();
         }
       })
