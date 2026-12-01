@@ -14,8 +14,14 @@ import cv2
 import matplotlib.pyplot as plt
 import numpy as np
 
-from aadd.config import imread_bgr
-from aadd.evaluation.metrics import compute_aad, compute_ad, compute_ld, compute_ms_ssim, resize_to_target_area
+from aadd.config import imread_matlab_bgr
+from aadd.evaluation.metrics import (
+    _rgb2gray_matlab,
+    compute_aad,
+    compute_ad,
+    compute_ld,
+    resize_to_target_area,
+)
 from aadd.evaluation.siftflow import compute_flow
 
 
@@ -60,10 +66,10 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
-    gt_bgr = imread_bgr(args.gt)
+    gt_bgr = imread_matlab_bgr(args.gt)
     if gt_bgr is None:
         raise FileNotFoundError(f"Could not read GT image: {args.gt}")
-    gt_gray = cv2.cvtColor(gt_bgr, cv2.COLOR_BGR2GRAY)
+    gt_gray = _rgb2gray_matlab(gt_bgr)
 
     rng = np.random.default_rng(args.seed)
     scales = np.linspace(0.5, args.max_scale, args.n_samples)
@@ -82,7 +88,7 @@ def main() -> None:
         gt_ld, gt_ad, gt_aad = [], [], []
         for sc in scales:
             dist_bgr, dx, dy = generate_disturbed_pair(gt_bgr, float(sc), rng, use_color, use_shadow)
-            dist_gray = cv2.cvtColor(dist_bgr, cv2.COLOR_BGR2GRAY)
+            dist_gray = _rgb2gray_matlab(dist_bgr)
             r_r, p_r = resize_to_target_area(gt_gray, dist_gray)
             vx, vy = compute_flow(r_r, p_r, backend=args.backend)
 

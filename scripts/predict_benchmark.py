@@ -24,7 +24,7 @@ DEFAULT_BENCHMARK_SETTINGS: Dict[str, Dict[str, object]] = {
     "docunet": {"crop_subdir": "crop", "ap_margins": [0.06]},
     "dir300": {"crop_subdir": "dist", "ap_margins": [0.01, 0.03]},
     "uvdoc": {"crop_subdir": "img", "ap_margins": [0.03]},
-    "docreal": {"crop_subdir": "dist", "ap_margins": [0.01, 0.03]},
+    "docreal": {"crop_subdir": "distorted", "ap_margins": [0.01, 0.03]},
 }
 
 

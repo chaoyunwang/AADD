@@ -1,4 +1,4 @@
-"""Evaluate predicted document images on DocUNet, DIR300, or UVDoc benchmarks."""
+"""Evaluate predicted document images on DocUNet, DIR300, UVDoc, or DocReal benchmarks."""
 
 from __future__ import annotations
 
@@ -9,7 +9,6 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-import cv2
 import numpy as np
 from tqdm import tqdm
 
@@ -58,6 +57,13 @@ def _build_tasks(
             pred_p = pred_sub / f"{k:05d}.png"
             if ref_p.is_file() and pred_p.is_file():
                 tasks.append(((k,), str(ref_p), str(pred_p), backend))
+    elif benchmark == "docreal":
+        for k in range(1, 51):
+            ref_p = dataset_root / "scanned" / f"{k}.png"
+            for m in (1, 2, 3, 4):
+                pred_p = preds_dir / f"{k}_{m}.png"
+                if ref_p.is_file() and pred_p.is_file():
+                    tasks.append(((k, m), str(ref_p), str(pred_p), backend))
     else:
         raise ValueError(f"Unsupported benchmark {benchmark!r}")
 
@@ -84,6 +90,11 @@ def _run_matlab_eval(benchmark: str, dataset_root: Path, preds_dir: Path, pred_t
         ms, ld, ad, _adw, aad, aad_h, aad_v = eng.evalScriptUVDoc(
             str(dataset_root / "texture_sample"), str(preds_dir / pred_type) + "/", verbose, nargout=7
         )
+    elif benchmark == "docreal":
+        ms, ld, ad, aad = eng.evalScriptDocReal(
+            str(dataset_root / "scanned"), str(preds_dir) + "/", verbose, nargout=4
+        )
+        aad_h, aad_v = float("nan"), float("nan")
     else:
         raise ValueError(f"Unsupported benchmark {benchmark!r}")
     return {
@@ -98,24 +109,41 @@ def _run_matlab_eval(benchmark: str, dataset_root: Path, preds_dir: Path, pred_t
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate AADD predictions on benchmarks.")
-    parser.add_argument("--benchmark", required=True, choices=["docunet", "dir300", "uvdoc"])
+    parser.add_argument("--benchmark", required=True, choices=["docunet", "dir300", "uvdoc", "docreal"])
     parser.add_argument("--dataset-path", required=True, help="Root directory of the benchmark dataset.")
     parser.add_argument("--preds-dir", required=True, help="Directory with predicted images.")
     parser.add_argument("--pred-type", default="uwp_texture", choices=["uwp_texture", "uwp_img"])
     parser.add_argument("--crop-subdir", default="crop", help="Input crop subdir for DocUNet OCR.")
     parser.add_argument("--backend", default="siftflow", choices=["siftflow", "deepflow", "matlab"])
     parser.add_argument("--num-workers", type=int, default=min(16, max(1, (os.cpu_count() or 4) // 2)))
-    parser.add_argument("--run-ocr", action="store_true", help="Also run Tesseract OCR evaluation.")
+    parser.add_argument("--run-ocr", action="store_true", help="Run Tesseract OCR evaluation (CER/ED).")
+    parser.add_argument(
+        "--run-aligned-ocr",
+        action="store_true",
+        help="Also compute reading-order-aligned ACER/AED via block flow mapping (implies --run-ocr).",
+    )
+    parser.add_argument(
+        "--ocr-only",
+        action="store_true",
+        help="Skip SIFT-flow visual metrics and only run OCR, preserving existing summary visual metrics if present.",
+    )
     parser.add_argument("--max-samples", type=int, default=None, help="Evaluate first N pairs only.")
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args()
 
+    run_ocr = bool(args.run_ocr or args.run_aligned_ocr or args.ocr_only)
     dataset_root = Path(args.dataset_path)
     preds_dir = Path(args.preds_dir)
     save_dir = preds_dir / args.pred_type if args.benchmark == "uvdoc" else preds_dir
     save_dir.mkdir(parents=True, exist_ok=True)
+    summary_path = save_dir / "summary.json"
 
-    if args.backend == "matlab":
+    if args.ocr_only:
+        if summary_path.is_file():
+            summary: Dict[str, object] = json.loads(summary_path.read_text(encoding="utf-8"))
+        else:
+            summary = {"backend": args.backend}
+    elif args.backend == "matlab":
         summary = _run_matlab_eval(args.benchmark, dataset_root, preds_dir, args.pred_type, args.verbose)
     else:
         tasks = _build_tasks(args.benchmark, dataset_root, preds_dir, args.pred_type, args.backend, args.max_samples)
@@ -154,7 +182,7 @@ def main() -> None:
                     f"{r['aad']:.6f} {r['aad_h']:.6f} {r['aad_v']:.6f}\n"
                 )
 
-    if args.run_ocr:
+    if run_ocr:
         ocr_in_dir = preds_dir / args.pred_type if args.benchmark == "uvdoc" else preds_dir
         ocr_res = evaluate_ocr(
             args.benchmark,
@@ -162,27 +190,40 @@ def main() -> None:
             ocr_in_dir,
             crop_subdir=args.crop_subdir,
             max_samples=args.max_samples,
+            num_workers=args.num_workers,
+            compute_aligned=args.run_aligned_ocr,
         )
-        summary["ed"] = ocr_res["ed"]
-        summary["cer"] = ocr_res["cer"]
-        summary["n_ocr_samples"] = ocr_res["n_ocr_samples"]
+        for key in ("ed", "cer", "n_ocr_samples", "aed", "acer", "ed_30", "cer_30", "n_ocr_samples_30", "aed_30", "acer_30"):
+            if key in ocr_res:
+                summary[key] = ocr_res[key]
         (save_dir / "ocr_res.json").write_text(json.dumps(ocr_res["per_sample"], indent=2), encoding="utf-8")
 
-    (save_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     lines = [
         f"Benchmark         : {args.benchmark}",
-        f"Backend           : {args.backend}",
-        f"Mean MS-SSIM      : {summary['ms_ssim']:.6f}",
-        f"Mean LD           : {summary['ld']:.6f}",
-        f"Mean AD           : {summary['ad']:.6f}",
-        f"Mean AAD          : {summary['aad']:.6f}",
-        f"Mean AAD_H        : {summary['aad_h']:.6f}",
-        f"Mean AAD_V        : {summary['aad_v']:.6f}",
+        f"Backend           : {summary.get('backend', args.backend)}",
     ]
+    if "ms_ssim" in summary:
+        lines.extend(
+            [
+                f"Mean MS-SSIM      : {float(summary['ms_ssim']):.6f}",
+                f"Mean LD           : {float(summary['ld']):.6f}",
+                f"Mean AD           : {float(summary['ad']):.6f}",
+                f"Mean AAD          : {float(summary['aad']):.6f}",
+                f"Mean AAD_H        : {float(summary['aad_h']):.6f}",
+                f"Mean AAD_V        : {float(summary['aad_v']):.6f}",
+            ]
+        )
     if "ed" in summary:
-        lines.append(f"Mean ED           : {summary['ed']:.4f}")
-        lines.append(f"Mean CER          : {summary['cer']:.6f}")
+        lines.append(f"Mean ED           : {float(summary['ed']):.4f}")
+        lines.append(f"Mean CER          : {float(summary['cer']):.6f}")
+    if "ed_30" in summary:
+        lines.append(f"Mean ED (30-doc)  : {float(summary['ed_30']):.4f}")
+        lines.append(f"Mean CER (30-doc) : {float(summary['cer_30']):.6f}")
+    if "aed" in summary:
+        lines.append(f"Mean AED          : {float(summary['aed']):.4f}")
+        lines.append(f"Mean ACER         : {float(summary['acer']):.6f}")
 
     model_info_p = preds_dir / "model_info.txt"
     if model_info_p.is_file():

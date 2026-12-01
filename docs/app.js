@@ -338,6 +338,32 @@
       return pts;
     },
 
+    sampleBorderColor(srcCanvas) {
+      const w = srcCanvas.width;
+      const h = srcCanvas.height;
+      const ctx = srcCanvas.getContext("2d", { willReadFrequently: true });
+      const top = ctx.getImageData(0, 0, w, 1).data;
+      const bot = ctx.getImageData(0, Math.max(0, h - 1), w, 1).data;
+      const left = ctx.getImageData(0, 0, 1, h).data;
+      const right = ctx.getImageData(Math.max(0, w - 1), 0, 1, h).data;
+      let r = 0, g = 0, b = 0, cnt = 0;
+      const acc = (arr, step) => {
+        for (let i = 0; i < arr.length; i += 4 * step) {
+          r += arr[i];
+          g += arr[i + 1];
+          b += arr[i + 2];
+          cnt++;
+        }
+      };
+      const stride = Math.max(1, Math.floor(Math.max(w, h) / 64));
+      acc(top, stride);
+      acc(bot, stride);
+      acc(left, stride);
+      acc(right, stride);
+      if (cnt === 0) return "#ffffff";
+      return `rgb(${Math.round(r / cnt)}, ${Math.round(g / cnt)}, ${Math.round(b / cnt)})`;
+    },
+
     recAndCrop(grid2d, srcCanvas, marginRatio) {
       const w = srcCanvas.width;
       const h = srcCanvas.height;
@@ -363,7 +389,7 @@
       rotCanvas.width = newW;
       rotCanvas.height = newH;
       const rCtx = rotCanvas.getContext("2d");
-      rCtx.fillStyle = "#ffffff";
+      rCtx.fillStyle = this.sampleBorderColor(srcCanvas);
       rCtx.fillRect(0, 0, newW, newH);
       rCtx.setTransform(m00, m10, m01, m11, m02, m12);
       rCtx.drawImage(srcCanvas, 0, 0);
@@ -519,7 +545,10 @@
       const srcCanvas = document.createElement("canvas");
       srcCanvas.width = bmp.width;
       srcCanvas.height = bmp.height;
-      srcCanvas.getContext("2d").drawImage(bmp, 0, 0);
+      const srcCtx = srcCanvas.getContext("2d");
+      srcCtx.fillStyle = "#ffffff";
+      srcCtx.fillRect(0, 0, bmp.width, bmp.height);
+      srcCtx.drawImage(bmp, 0, 0);
       bmp.close();
 
       if (onStatus) onStatus("Running AADD neural grid prediction + AP in browser...");
@@ -567,6 +596,7 @@
     const inferMeta = document.getElementById("inferMeta");
 
     let activeBlob = null;
+    let activeObjectUrl = null;
     let activeFilename = "document.png";
     const defaultOrigin = window.location.protocol.startsWith("http") && !window.location.hostname.endsWith("hf.space") && !window.location.hostname.endsWith("github.io")
       ? window.location.origin
@@ -632,7 +662,11 @@
     function setInputFile(blob, name) {
       activeBlob = blob;
       activeFilename = name || "document.png";
-      const objUrl = URL.createObjectURL(blob);
+      if (activeObjectUrl) {
+        URL.revokeObjectURL(activeObjectUrl);
+      }
+      activeObjectUrl = URL.createObjectURL(blob);
+      const objUrl = activeObjectUrl;
       studioInputImg.onload = () => {
         inDimLabel.textContent = `${studioInputImg.naturalWidth} × ${studioInputImg.naturalHeight}`;
       };

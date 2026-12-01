@@ -31,6 +31,7 @@ from aadd.models import load_model
 
 ROOT_DIR = Path(__file__).resolve().parent
 DOCS_DIR = ROOT_DIR / "docs"
+MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 CHECKPOINT_PATHS: Dict[str, Path] = {
     "full": ROOT_DIR / "checkpoints" / "aadd_full.pkl",
     "wo_al": ROOT_DIR / "checkpoints" / "aadd_wo_al.pkl",
@@ -75,6 +76,26 @@ def decode_uploaded_bgr(raw_bytes: bytes, composite_rgba_black: bool = False) ->
         alpha = img[:, :, 3:4].astype(np.float64) / 255.0
         return np.clip(np.round(bgr * alpha), 0, 255).astype(np.uint8)
     return img[:, :, :3]
+
+
+def _ensure_bgr_from_rgb_array(image: np.ndarray, composite_rgba_black: bool = False) -> np.ndarray:
+    """Convert a Gradio RGB/RGBA/grayscale numpy array safely to 3-channel uint8 BGR."""
+    arr = np.asarray(image)
+    if arr.dtype != np.uint8:
+        arr = np.clip(arr * 255.0 if np.issubdtype(arr.dtype, np.floating) and arr.max() <= 1.0 else arr, 0, 255).astype(
+            np.uint8
+        )
+    if arr.ndim == 2:
+        return cv2.cvtColor(arr, cv2.COLOR_GRAY2BGR)
+    if arr.ndim == 3 and arr.shape[2] == 4:
+        rgb = arr[:, :, :3].astype(np.float64)
+        alpha = arr[:, :, 3:4].astype(np.float64) / 255.0
+        bg = 0.0 if composite_rgba_black else 255.0
+        comp = np.clip(np.round(rgb * alpha + bg * (1.0 - alpha)), 0, 255).astype(np.uint8)
+        return cv2.cvtColor(comp, cv2.COLOR_RGB2BGR)
+    if arr.ndim == 3 and arr.shape[2] >= 3:
+        return cv2.cvtColor(arr[:, :, :3], cv2.COLOR_RGB2BGR)
+    raise ValueError(f"Unsupported image shape: {arr.shape}")
 
 
 def encode_png_bytes(img_bgr: np.ndarray) -> bytes:
@@ -136,6 +157,7 @@ class ModelManager:
             "status": "ok",
             "device": str(self.device),
             "gpu": gpu_name,
+            "cv2_version": cv2.__version__,
             "siftflow_built": is_siftflow_built(),
             "checkpoints": [k for k, p in CHECKPOINT_PATHS.items() if p.is_file()],
         }
@@ -163,7 +185,7 @@ def build_gradio_demo(manager: ModelManager) -> gr.Blocks:
         if image is None:
             raise gr.Error("Please upload a distorted document image first.")
         margins = AP_PRESETS[preset] if preset in AP_PRESETS else parse_ap_margins(custom_margins)
-        img_bgr = cv2.cvtColor(np.asarray(image, dtype=np.uint8), cv2.COLOR_RGB2BGR)
+        img_bgr = _ensure_bgr_from_rgb_array(image, composite_rgba_black=False)
         out_bgr, elapsed_ms = manager.dewarp_bgr(img_bgr, margins, model_key=model_key)
         out_rgb = cv2.cvtColor(out_bgr, cv2.COLOR_BGR2RGB)
         h, w = out_bgr.shape[:2]
@@ -176,8 +198,8 @@ def build_gradio_demo(manager: ModelManager) -> gr.Blocks:
     def _run_eval_ui(gt_img: np.ndarray, pred_img: np.ndarray):
         if gt_img is None or pred_img is None:
             raise gr.Error("Please provide both a ground-truth scan and a dewarped image.")
-        gt_bgr = cv2.cvtColor(np.asarray(gt_img, dtype=np.uint8), cv2.COLOR_RGB2BGR)
-        pred_bgr = cv2.cvtColor(np.asarray(pred_img, dtype=np.uint8), cv2.COLOR_RGB2BGR)
+        gt_bgr = _ensure_bgr_from_rgb_array(gt_img, composite_rgba_black=True)
+        pred_bgr = _ensure_bgr_from_rgb_array(pred_img, composite_rgba_black=True)
         backend = "siftflow" if is_siftflow_built() else "deepflow"
         res = evaluate_image_pair(gt_bgr, pred_bgr, flow_backend=backend, return_maps=True)
         warped_aad = warp_map_to_dewarped(
@@ -278,8 +300,12 @@ def create_app(manager: ModelManager = MANAGER) -> FastAPI:
         try:
             margins = parse_ap_margins(ap_margins)
             raw = await file.read()
+            if len(raw) > MAX_UPLOAD_BYTES:
+                raise HTTPException(status_code=413, detail="Uploaded image exceeds 25 MB limit.")
             img_bgr = decode_uploaded_bgr(raw, composite_rgba_black=False)
             out_bgr, elapsed_ms = manager.dewarp_bgr(img_bgr, margins, model_key=model)
+        except HTTPException:
+            raise
         except (ValueError, KeyError, FileNotFoundError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -304,13 +330,20 @@ def create_app(manager: ModelManager = MANAGER) -> FastAPI:
         pred: UploadFile = File(...),
     ):
         try:
-            gt_bgr = decode_uploaded_bgr(await gt.read(), composite_rgba_black=True)
-            pred_bgr = decode_uploaded_bgr(await pred.read(), composite_rgba_black=True)
+            gt_raw = await gt.read()
+            pred_raw = await pred.read()
+            if len(gt_raw) > MAX_UPLOAD_BYTES or len(pred_raw) > MAX_UPLOAD_BYTES:
+                raise HTTPException(status_code=413, detail="Uploaded image exceeds 25 MB limit.")
+            gt_bgr = decode_uploaded_bgr(gt_raw, composite_rgba_black=True)
+            pred_bgr = decode_uploaded_bgr(pred_raw, composite_rgba_black=True)
+            backend = "siftflow" if is_siftflow_built() else "deepflow"
+            res = evaluate_image_pair(gt_bgr, pred_bgr, flow_backend=backend, return_maps=True)
+        except HTTPException:
+            raise
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-        backend = "siftflow" if is_siftflow_built() else "deepflow"
-        res = evaluate_image_pair(gt_bgr, pred_bgr, flow_backend=backend, return_maps=True)
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=f"Evaluation failed: {exc}") from exc
         warped_aad = warp_map_to_dewarped(
             np.asarray(res["vx"]), np.asarray(res["vy"]), np.asarray(res["aad_map"])
         )
