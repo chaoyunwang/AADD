@@ -57,7 +57,16 @@ def main() -> None:
     parser.add_argument("--no-ap", action="store_true", help="Disable axis-alignment preprocessing.")
     parser.add_argument("--max-samples", type=int, default=None, help="Limit number of images (smoke test).")
     parser.add_argument("--device", default=None, help="Torch device (default: cuda if available else cpu).")
+    parser.add_argument(
+        "--no-tf32",
+        action="store_true",
+        help="Disable TF32 on CUDA matmul and cuDNN for strict FP32 reproducibility.",
+    )
     args = parser.parse_args()
+
+    if args.no_tf32:
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
 
     defaults = DEFAULT_BENCHMARK_SETTINGS[args.benchmark]
     cfg = load_config(args.config) if args.config else {}

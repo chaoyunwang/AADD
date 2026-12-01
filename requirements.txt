@@ -2,7 +2,7 @@
 numpy>=1.23
 scipy>=1.10
 torch>=2.0
-opencv-python-headless>=4.7
+opencv-python-headless>=4.7,<5.0
 Pillow>=9.4
 PyYAML>=6.0
 tqdm>=4.64
