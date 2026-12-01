@@ -3,8 +3,8 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.egg-info/
-build/
-dist/
+/build/
+/dist/
 .pytest_cache/
 
 # Compiled C++ shared libraries & exported ONNX binaries (hosted on Hugging Face)
