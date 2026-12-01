@@ -9,7 +9,7 @@ res = cell(300, 1);
 for k = 1 : 300
     if ~isfile(sprintf('%s/%d.png', gtdir, k))
         fprintf('%s - Not file (ref/input)\n', sprintf('%s/%d.png', gtdir, k))
-        res{k + 1} =[k, -1, -1, -1,-1,-1,-1,-1];
+        res{k} =[k, -1, -1, -1,-1,-1,-1,-1];
         continue 
     end
     rimg = rgb2gray(imread(sprintf('%s/%d.png', gtdir, k)));
@@ -37,7 +37,7 @@ for k = 1 : 300
         fprintf('%s - Not file\n', sprintf('%s/%d.png', imdir, k))
     end
 
-    res{k + 1} = t;
+    res{k} = t;
 end
 res = cell2mat(res);
 valres = res(res(:, 3) > 0, :);

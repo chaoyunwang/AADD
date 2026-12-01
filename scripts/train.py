@@ -20,11 +20,14 @@ def main() -> None:
     parser.add_argument("--num-workers", type=int, default=None)
     parser.add_argument("--lr", type=float, default=None)
     parser.add_argument("--epochs", type=int, default=None)
+    parser.add_argument("--gamma", type=float, default=None, help="Override Axis-Aligned Loss weight (use 0.0 for w/o AL).")
     parser.add_argument("--max-steps", type=int, default=None, help="Stop early after N optimizer steps.")
     parser.add_argument("--no-accelerate", action="store_true", help="Disable HuggingFace Accelerate.")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
+    if args.gamma is not None:
+        cfg.setdefault("loss", {})["gamma"] = args.gamma
     if args.data_to_use is not None:
         cfg["data_to_use"] = args.data_to_use
     if args.data_path_doc3d is not None:

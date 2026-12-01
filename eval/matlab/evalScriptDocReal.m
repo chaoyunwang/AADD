@@ -1,4 +1,4 @@
-function [mean_ms, mean_ld, mean_ad,mean_sd] = evalAD(gtdir, imdir, verbose)
+function [mean_ms, mean_ld, mean_ad,mean_sd] = evalScriptDocReal(gtdir, imdir, verbose)
 % add LD path
 % https://people.csail.mit.edu/celiu/SIFTflow/
 % change the path to your SIFTflow folder

@@ -76,7 +76,8 @@ See [`checkpoints/README.md`](checkpoints/README.md) for full SHA256 digests and
 | --- | --- | --- |
 | **DocUNet Predictions + Logs** | 130 rectified PNGs + `individual_res.txt`, `ocr_res.json`, `summary.json` | [HF (`results/docunet_full_preds.zip`)](https://huggingface.co/Chao-Yun/AADD/tree/main/results) |
 | **UVDoc Predictions + Logs** | 50 `uwp_img` / `uwp_texture` PNGs + `line_metric_mean.json`, `ocr_res.json` | [HF (`results/uvdoc_full_preds.zip`)](https://huggingface.co/Chao-Yun/AADD/tree/main/results) |
-| **Per-Benchmark Metric Logs** | DocUNet (Full & Baseline), DIR300 (Full), UVDoc, DocReal metric & OCR JSONs | [HF (`results/metrics/`)](https://huggingface.co/Chao-Yun/AADD/tree/main/results/metrics) |
+| **Per-Benchmark Metric Logs** | DocUNet, DIR300, UVDoc, DocReal metric & OCR JSONs | [HF (`results/metrics/`)](https://huggingface.co/Chao-Yun/AADD/tree/main/results/metrics) |
+| **Full Ablation Metric Logs** | All 4 ablation rows (`Baseline`, `+AL`, `+AP`, `Full`) across DocUNet / DIR300 / UVDoc | [HF (`results/ablation_metrics/`)](https://huggingface.co/Chao-Yun/AADD/tree/main/results/ablation_metrics) |
 | **Complete Multi-GB Archive** | Full DocUNet, DIR300 (3.7 GB), UVDoc, DocReal (2.3 GB) predictions | [Baidu Cloud (`pwd=j68u`)](https://pan.baidu.com/s/1tNYoC3yeM8dRJvEQzGTPWQ?pwd=j68u) |
 
 ## Repository Structure
@@ -243,21 +244,34 @@ docker run --gpus all -p 7860:7860 aadd-demo
 
 ## Dataset Preparation
 
+### Dataset Sources
+
+| Dataset | Role | Official Link / Source |
+| --- | --- | --- |
+| **Doc3D** | Training (`88k` synthetic samples) | [cvlab-stonybrook/DewarpNet](https://github.com/cvlab-stonybrook/DewarpNet) (preprocessed to `grid2D`/`grid3D` `.mat` via [UVDoc](https://github.com/tanguymagne/UVDoc)) |
+| **UVDoc Training (`UVDoc_final`)** | Training (`20k` synthetic samples) | [tanguymagne/UVDoc](https://github.com/tanguymagne/UVDoc) |
+| **DocUNet Benchmark** | Evaluation (`130` real captures) | [DocUNet Project](https://www3.cs.stonybrook.edu/~cvl/docunet.html) |
+| **DIR300 Benchmark** | Evaluation (`300` in-the-wild desktop captures) | [UCSD / DocGeoNet (`DIR300`)](https://github.com/fh2019ustc/DocGeoNet) |
+| **DocReal Benchmark** | Evaluation (`200` real Chinese documents) | [DocReal (`DocReal_Benchmark`)](https://github.com/fh2019ustc/Marior) |
+
 ### Training Datasets
 
-Default paths configured in [`configs/train_aadd.yaml`](configs/train_aadd.yaml):
+Default paths configured in [`configs/train_aadd.yaml`](configs/train_aadd.yaml) and [`configs/train_baseline_wo_al.yaml`](configs/train_baseline_wo_al.yaml) (matching [`src/aadd/data/doc3d.py`](src/aadd/data/doc3d.py) and [`src/aadd/data/uvdoc.py`](src/aadd/data/uvdoc.py)):
 
 ```text
 data/
-├── doc3D/                        # Doc3D (88k synthetic training samples)
-│   ├── img/
-│   ├── bm/
-│   └── wc/
-└── UVDoc/                        # UVDoc_final (20k synthetic training samples + UV maps)
-    ├── split.json
-    ├── img/
-    ├── grid2d/
-    └── grid3d/
+├── doc3D/                        # Doc3D (preprocessed with grid2D & grid3D)
+│   ├── traindoc.txt              # Sample stems (one per line, relative without extension)
+│   ├── valdoc3D.txt              # Optional validation split stems
+│   ├── img/                      # Distorted RGB images (.png)
+│   ├── bm/                       # Backward mapping ground-truth (.mat, key 'bm')
+│   ├── grid2D/                   # 2D sampling grids (.mat, key 'grid2D')
+│   └── grid3D/                   # 3D coordinates (.mat, key 'grid3D')
+└── UVDoc/                        # UVDoc_final training dataset
+    ├── img/                      # Distorted RGB images (.png)
+    ├── metadata_sample/          # Per-sample JSON referencing 'geom_name'
+    ├── grid2d/                   # 89x61 2D grids (.mat, key 'grid2d')
+    └── grid3d/                   # 89x61 3D grids (.mat, key 'grid3d')
 ```
 
 ### Evaluation Benchmarks
@@ -283,14 +297,19 @@ DocReal/Benchmark_dataset/        # 200 real Chinese documents
 
 ## Training
 
-Fine-tunes `UVDocnet` starting from `checkpoints/uvdoc_pretrained.pkl` with AdamW (`lr=1e-5`, linear decay over `30` epochs, batch size `72`, $\alpha=\beta=1.0, \gamma=0.2, \lambda_{\mathrm{ssim}}=0.05$):
+Fine-tunes `UVDocnet` starting from `checkpoints/uvdoc_pretrained.pkl` with AdamW (`lr=1e-5`, linear decay over `30` epochs, $\alpha=\beta=1.0, \gamma=0.2, \lambda_{\mathrm{ssim}}=0.05$). Note that `batch_size` is **per-GPU** (`--batch-size 36` on 2 GPUs with `accelerate launch` yields effective global batch `72`, or `--batch-size 72` on a single ≥48 GB GPU):
 
 ```bash
-# Multi-GPU training matching paper configuration (recommended, 2x RTX 4090)
-accelerate launch scripts/train.py --config configs/train_aadd.yaml
+# Multi-GPU full AADD training (2 GPUs x batch 36 = global batch 72)
+accelerate launch --num_processes 2 scripts/train.py --config configs/train_aadd.yaml --batch-size 36
 
 # Single-GPU training
 python scripts/train.py --config configs/train_aadd.yaml --no-accelerate
+
+# Train ablation baseline without Axis-Aligned Loss (gamma = 0.0) from scratch
+accelerate launch --num_processes 2 scripts/train.py --config configs/train_baseline_wo_al.yaml --batch-size 36
+# Or override loss gamma directly from CLI:
+python scripts/train.py --config configs/train_aadd.yaml --gamma 0.0 --no-accelerate
 
 # Quick smoke test on UVDoc only (2 optimizer steps)
 python scripts/train.py \
